@@ -1,0 +1,18 @@
+all:
+  children:
+    masters:
+      hosts:
+        home-k8s-master01:
+          ansible_host: 192.168.1.101
+          ansible_user: ubuntu
+    workers:
+      hosts:
+        home-k8s-worker01:
+          ansible_host: 192.168.1.111
+          ansible_user: ubuntu
+    compute_nodes:
+      hosts:
+        home-cn01:
+          ansible_host: 192.168.1.21
+        home-cn03:
+          ansible_host: 192.168.1.23

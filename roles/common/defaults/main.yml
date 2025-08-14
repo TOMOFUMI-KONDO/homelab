@@ -1,0 +1,5 @@
+common_containerd:
+  version: 2.1.4
+
+  release_url: https://github.com/containerd/containerd/releases/download
+  src_dir: /usr/local/src/containerd

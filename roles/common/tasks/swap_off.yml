@@ -1,0 +1,12 @@
+- name: Remove swap in fstab
+  ansible.posix.mount:
+    name: swap
+    fstype: swap
+    state: absent
+
+- name: Swapoff
+  ansible.builtin.command: swapoff -a
+  when: ansible_swaptotal_mb > 0
+  register: swapoff_result
+  changed_when: false
+  failed_when: swapoff_result.rc != 0

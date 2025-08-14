@@ -1,0 +1,30 @@
+- name: Create containerd dir
+  ansible.builtin.file:
+    path: "{{ common_containerd.src_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Get containerd sha256
+  ansible.builtin.uri:
+    url: "{{ common_containerd.release_url }}/v{{ common_containerd.version }}/containerd-{{ common_containerd.version }}-{{ os }}-{{ arch }}.tar.gz.sha256sum"
+    return_content: true
+  register: containerd_sha256
+
+- name: Set containerd sha256
+  ansible.builtin.set_fact:
+    containerd_sha256: "{{ containerd_sha256.content.split()[0] }}"
+
+- name: Get containerd package
+  ansible.builtin.get_url:
+    url: "{{ common_containerd.release_url }}/v{{ common_containerd.version }}/containerd-{{ common_containerd.version }}-{{ os }}-{{ arch }}.tar.gz"
+    dest: "{{ common_containerd.src_dir }}/containerd.tar.gz"
+    mode: "0644"
+    checksum: "sha256:{{ containerd_sha256 }}"
+
+- name: Extract containerd package
+  ansible.builtin.unarchive:
+    src: "{{ common_containerd.src_dir }}/containerd.tar.gz"
+    dest: /usr/local
+    remote_src: true

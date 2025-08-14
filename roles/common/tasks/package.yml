@@ -1,0 +1,8 @@
+- name: Install packages
+  ansible.builtin.apt:
+    name:
+      - tree
+      - jq
+      - yq
+    state: present
+    update_cache: true
