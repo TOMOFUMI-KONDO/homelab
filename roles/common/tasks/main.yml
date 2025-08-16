@@ -25,3 +25,6 @@
 
 - name: Import containerd
   ansible.builtin.import_tasks: containerd.yml
+
+- name: Import runc
+  ansible.builtin.import_tasks: runc.yml

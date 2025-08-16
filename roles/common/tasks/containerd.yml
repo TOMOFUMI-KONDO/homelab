@@ -1,30 +1,47 @@
 - name: Create containerd dir
   ansible.builtin.file:
-    path: "{{ common_containerd.src_dir }}"
+    path: "{{ item }}"
     state: directory
     owner: root
     group: root
     mode: "0755"
+  loop:
+    - "{{ containerd.src_dir }}"
+    - "{{ containerd.service_dir }}"
 
 - name: Get containerd sha256
   ansible.builtin.uri:
-    url: "{{ common_containerd.release_url }}/v{{ common_containerd.version }}/containerd-{{ common_containerd.version }}-{{ os }}-{{ arch }}.tar.gz.sha256sum"
+    url: "{{ containerd.release_url }}/v{{ containerd.version }}/containerd-{{ containerd.version }}-{{ os }}-{{ arch }}.tar.gz.sha256sum"
     return_content: true
   register: containerd_sha256
 
 - name: Set containerd sha256
   ansible.builtin.set_fact:
-    containerd_sha256: "{{ containerd_sha256.content.split()[0] }}"
+    containerd_sha256: "{{ (containerd_sha256.content | regex_search('([a-f0-9]{64})\\s+containerd-' + containerd.version + '-' + os + '-' + arch + '\\.tar\\.gz', '\\1'))[0] }}"
 
 - name: Get containerd package
   ansible.builtin.get_url:
-    url: "{{ common_containerd.release_url }}/v{{ common_containerd.version }}/containerd-{{ common_containerd.version }}-{{ os }}-{{ arch }}.tar.gz"
-    dest: "{{ common_containerd.src_dir }}/containerd.tar.gz"
+    url: "{{ containerd.release_url }}/v{{ containerd.version }}/containerd-{{ containerd.version }}-{{ os }}-{{ arch }}.tar.gz"
+    dest: "{{ containerd.src_dir }}/containerd.tar.gz"
     mode: "0644"
     checksum: "sha256:{{ containerd_sha256 }}"
 
 - name: Extract containerd package
   ansible.builtin.unarchive:
-    src: "{{ common_containerd.src_dir }}/containerd.tar.gz"
+    src: "{{ containerd.src_dir }}/containerd.tar.gz"
     dest: /usr/local
     remote_src: true
+  notify: Restart containerd
+
+- name: Get containerd service file
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/containerd/containerd/refs/tags/v{{ containerd.version }}/containerd.service"
+    dest: "{{ containerd.service_dir }}/containerd.service"
+    mode: "0644"
+  notify: Restart containerd
+
+- name: Start containerd service
+  ansible.builtin.systemd_service:
+    name: containerd
+    state: started
+    enabled: true
