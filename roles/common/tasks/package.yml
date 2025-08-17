@@ -1,8 +1,14 @@
 - name: Install packages
   ansible.builtin.apt:
     name:
+      # Utilities
       - tree
       - jq
       - yq
+      # Kubernetes dependencies
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gpg
     state: present
     update_cache: true

@@ -25,9 +25,21 @@
 
 - name: Import containerd
   ansible.builtin.import_tasks: containerd.yml
+  tags:
+    - containerd
 
 - name: Import runc
   ansible.builtin.import_tasks: runc.yml
+  tags:
+    - runc
 
 - name: Import cni
   ansible.builtin.import_tasks: cni.yml
+  tags:
+    - cni
+
+- name: Import repo
+  ansible.builtin.import_tasks: repo.yml
+  tags:
+    - repo
+    - kube

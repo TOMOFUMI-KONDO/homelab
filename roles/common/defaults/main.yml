@@ -17,3 +17,8 @@ cni:
   release_url: https://github.com/containernetworking/plugins/releases/download
   src_dir: /usr/local/src/cni
   bin_dir: /opt/cni/bin
+
+kubernetes:
+  version: "1.33"
+
+  gpg_path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
