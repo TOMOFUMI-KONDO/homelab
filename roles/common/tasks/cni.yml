@@ -1,0 +1,33 @@
+- name: Create cni dirs
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ cni.src_dir }}"
+    - "{{ cni.bin_dir }}"
+
+- name: Get cni sha256
+  ansible.builtin.uri:
+    url: "{{ cni.release_url }}/v{{ cni.version }}/cni-plugins-{{ os }}-{{ arch }}-v{{ cni.version }}.tgz.sha256"
+    return_content: true
+  register: cni_sha256
+
+- name: Set cni sha256
+  ansible.builtin.set_fact:
+    cni_sha256: "{{ (cni_sha256.content | regex_search('([a-f0-9]{64})\\s+cni-plugins-' + os + '-' + arch + '-v' + cni.version + '\\.tgz', '\\1'))[0] }}"
+
+- name: Get cni package
+  ansible.builtin.get_url:
+    url: "{{ cni.release_url }}/v{{ cni.version }}/cni-plugins-{{ os }}-{{ arch }}-v{{ cni.version }}.tgz"
+    dest: "{{ cni.src_dir }}/cni-plugins.tgz"
+    mode: "0644"
+    checksum: "sha256:{{ cni_sha256 }}"
+
+- name: Extract cni package
+  ansible.builtin.unarchive:
+    remote_src: true
+    src: "{{ cni.src_dir }}/cni-plugins.tgz"
+    dest: "{{ cni.bin_dir }}"

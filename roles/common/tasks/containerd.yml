@@ -8,6 +8,7 @@
   loop:
     - "{{ containerd.src_dir }}"
     - "{{ containerd.service_dir }}"
+    - /etc/containerd
 
 - name: Get containerd sha256
   ansible.builtin.uri:
@@ -28,15 +29,24 @@
 
 - name: Extract containerd package
   ansible.builtin.unarchive:
+    remote_src: true
     src: "{{ containerd.src_dir }}/containerd.tar.gz"
     dest: /usr/local
-    remote_src: true
   notify: Restart containerd
 
 - name: Get containerd service file
   ansible.builtin.get_url:
     url: "https://raw.githubusercontent.com/containerd/containerd/refs/tags/v{{ containerd.version }}/containerd.service"
     dest: "{{ containerd.service_dir }}/containerd.service"
+    mode: "0644"
+  notify: Restart containerd
+
+- name: Deploy containerd config
+  ansible.builtin.copy:
+    src: containerd-config.toml
+    dest: /etc/containerd/config.toml
+    owner: root
+    group: root
     mode: "0644"
   notify: Restart containerd
 

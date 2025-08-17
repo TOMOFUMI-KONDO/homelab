@@ -10,3 +10,10 @@ runc:
 
   release_url: https://github.com/opencontainers/runc/releases/download
   src_dir: /usr/local/src/runc
+
+cni:
+  version: 1.7.1
+
+  release_url: https://github.com/containernetworking/plugins/releases/download
+  src_dir: /usr/local/src/cni
+  bin_dir: /opt/cni/bin
