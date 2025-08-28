@@ -1,0 +1,71 @@
+- name: Download Kubernetes GPG key
+  ansible.builtin.uri:
+    url: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes.version }}/deb/Release.key"
+    return_content: true
+  register: kubernetes_gpg_key
+
+- name: Convert GPG key to binary format
+  ansible.builtin.shell:
+    cmd: "gpg --dearmor > {{ kubernetes.gpg_path }}"
+    creates: "{{ kubernetes.gpg_path }}"
+  args:
+    stdin: "{{ kubernetes_gpg_key.content }}"
+
+- name: Add Kubernetes repository
+  ansible.builtin.copy:
+    content: "deb [signed-by={{ kubernetes.gpg_path }}] https://pkgs.k8s.io/core:/stable:/v{{ kubernetes.version }}/deb/ /\n"
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install Kubernetes packages
+  ansible.builtin.apt:
+    name:
+      - kubelet
+      - kubeadm
+      - kubectl
+    state: present
+    update_cache: true
+
+- name: Hold Kubernetes packages
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - kubelet
+    - kubeadm
+    - kubectl
+
+- name: Check if cluster is already initialized
+  ansible.builtin.stat:
+    path: /etc/kubernetes/admin.conf
+  register: kubeconfig_exists
+
+- name: Init cluster
+  ansible.builtin.command:
+    cmd: kubeadm init --control-plane-endpoint {{ kubernetes.control_plane_endpoint }} --apiserver-advertise-address {{ ansible_host }}
+  when:
+    - ansible_hostname == groups['masters'][0]
+    - not kubeconfig_exists.stat.exists
+  changed_when: true
+  register: kubeadm_init_result
+
+- name: Create .kube directory
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/.kube"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+  when: ansible_hostname == groups['masters'][0]
+
+- name: Copy admin.conf to .kube/config
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "/home/{{ ansible_user }}/.kube/config"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+    remote_src: true
+  when: ansible_hostname == groups['masters'][0]

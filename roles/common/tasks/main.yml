@@ -38,8 +38,7 @@
   tags:
     - cni
 
-- name: Import repo
-  ansible.builtin.import_tasks: repo.yml
+- name: Import kube
+  ansible.builtin.import_tasks: kube.yml
   tags:
-    - repo
     - kube

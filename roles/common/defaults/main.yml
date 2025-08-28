@@ -20,5 +20,6 @@ cni:
 
 kubernetes:
   version: "1.33"
+  control_plane_endpoint: kube.home.tomokon.net
 
   gpg_path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
