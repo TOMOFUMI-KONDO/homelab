@@ -10,5 +10,8 @@
       - ca-certificates
       - curl
       - gpg
+      # helm
+      - apt-transport-https
+      - python3-kubernetes
     state: present
     update_cache: true

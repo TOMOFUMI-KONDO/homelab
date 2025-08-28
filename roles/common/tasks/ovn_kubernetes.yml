@@ -1,0 +1,27 @@
+- name: Clone ovn-kubernetes repository
+  ansible.builtin.git:
+    repo: https://github.com/ovn-kubernetes/ovn-kubernetes.git
+    dest: /tmp/ovn-kubernetes
+    version: "{{ ovn_kubernetes.version }}"
+    force: true
+
+- name: Create ovn-kubernetes namespace
+  kubernetes.core.k8s:
+    name: "{{ ovn_kubernetes.namespace }}"
+    api_version: v1
+    kind: Namespace
+    state: present
+
+- name: Install ovn-kubernetes helm chart
+  kubernetes.core.helm:
+    name: ovn-kubernetes
+    chart_ref: /tmp/ovn-kubernetes/helm/ovn-kubernetes
+    release_namespace: "{{ ovn_kubernetes.namespace }}"
+    values_files:
+      - /tmp/ovn-kubernetes/helm/ovn-kubernetes/values-no-ic.yaml
+    values:
+      k8sAPIServer: "https://{{ kubernetes.control_plane_endpoint }}:6443"
+      global:
+        image:
+          repository: ghcr.io/ovn-kubernetes/ovn-kubernetes/ovn-kube-ubuntu
+          tag: master

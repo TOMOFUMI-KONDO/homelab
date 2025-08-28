@@ -12,12 +12,10 @@
     stdin: "{{ kubernetes_gpg_key.content }}"
 
 - name: Add Kubernetes repository
-  ansible.builtin.copy:
-    content: "deb [signed-by={{ kubernetes.gpg_path }}] https://pkgs.k8s.io/core:/stable:/v{{ kubernetes.version }}/deb/ /\n"
-    dest: /etc/apt/sources.list.d/kubernetes.list
-    owner: root
-    group: root
-    mode: "0644"
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by={{ kubernetes.gpg_path }}] https://pkgs.k8s.io/core:/stable:/v{{ kubernetes.version }}/deb/ /"
+    state: present
+    filename: kubernetes
 
 - name: Install Kubernetes packages
   ansible.builtin.apt:
@@ -37,6 +35,15 @@
     - kubeadm
     - kubectl
 
+- name: Create kubelet config to use systemd-resolved upstream
+  ansible.builtin.copy:
+    dest: /etc/default/kubelet
+    content: "KUBELET_EXTRA_ARGS=--resolv-conf={{ resolve_conf_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
 - name: Init cluster
   when: ansible_hostname == groups['masters'][0]
   block:
@@ -47,7 +54,11 @@
 
     - name: Kubeadm init
       ansible.builtin.command:
-        cmd: kubeadm init --control-plane-endpoint {{ kubernetes.control_plane_endpoint }} --apiserver-advertise-address {{ ansible_host }}
+        cmd: >
+          kubeadm init
+            --control-plane-endpoint {{ kubernetes.control_plane_endpoint }}
+            --apiserver-advertise-address {{ ansible_host }}
+            --skip-phases=addon/kube-proxy
       when:
         - not kubeconfig_exists.stat.exists
       changed_when: true
@@ -55,17 +66,31 @@
 
     - name: Create .kube directory
       ansible.builtin.file:
-        path: "/home/{{ ansible_user }}/.kube"
+        path: "{{ item.dest }}"
         state: directory
-        owner: "{{ ansible_user }}"
-        group: "{{ ansible_user }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
         mode: "0755"
+      loop:
+        - dest: /root/.kube
+          owner: root
+          group: root
+        - dest: "/home/{{ ansible_user }}/.kube"
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
 
     - name: Copy admin.conf to .kube/config
       ansible.builtin.copy:
         src: /etc/kubernetes/admin.conf
-        dest: "/home/{{ ansible_user }}/.kube/config"
-        owner: "{{ ansible_user }}"
-        group: "{{ ansible_user }}"
+        dest: "{{ item.dest }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
         mode: "0600"
         remote_src: true
+      loop:
+        - dest: /root/.kube/config
+          owner: root
+          group: root
+        - dest: "/home/{{ ansible_user }}/.kube/config"
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"

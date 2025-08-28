@@ -1,0 +1,16 @@
+- name: Create systemd-resolved configuration
+  ansible.builtin.copy:
+    src: resolved.conf
+    dest: /etc/systemd/resolved.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  notify: Restart systemd-resolved
+
+- name: Link resolv.conf to systemd-resolved upstream
+  ansible.builtin.file:
+    src: "{{ resolve_conf_path }}"
+    dest: /etc/resolv.conf
+    state: link
+    force: true

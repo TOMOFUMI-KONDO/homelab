@@ -23,6 +23,9 @@
     - net.bridge.bridge-nf-call-ip6tables
     - net.ipv4.ip_forward
 
+- name: Import resolve
+  ansible.builtin.import_tasks: resolve.yml
+
 - name: Import containerd
   ansible.builtin.import_tasks: containerd.yml
   tags:
@@ -42,3 +45,13 @@
   ansible.builtin.import_tasks: kube.yml
   tags:
     - kube
+
+- name: Import helm
+  ansible.builtin.import_tasks: helm.yml
+  tags:
+    - helm
+
+- name: Import ovn_kubernetes
+  ansible.builtin.import_tasks: ovn_kubernetes.yml
+  tags:
+    - ovn_kubernetes
