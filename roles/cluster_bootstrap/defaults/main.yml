@@ -1,0 +1,6 @@
+helm:
+  gpg_path: /usr/share/keyrings/helm.gpg
+
+ovn_kubernetes:
+  version: v1.1.0
+  namespace: ovn-kubernetes

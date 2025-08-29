@@ -1,4 +1,0 @@
-- hosts: masters
-  become: true
-  roles:
-    - common

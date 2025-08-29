@@ -1,3 +1,5 @@
+resolve_conf_path: /run/systemd/resolve/resolv.conf
+
 containerd:
   version: 2.1.4
 
@@ -20,15 +22,5 @@ cni:
 
 kubernetes:
   version: "1.33"
-  control_plane_endpoint: kube.home.tomokon.net
 
   gpg_path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-
-helm:
-  gpg_path: /usr/share/keyrings/helm.gpg
-
-ovn_kubernetes:
-  version: master
-  namespace: ovn-kubernetes
-
-resolve_conf_path: /run/systemd/resolve/resolv.conf

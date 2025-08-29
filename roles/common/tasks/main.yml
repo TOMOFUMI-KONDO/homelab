@@ -1,5 +1,20 @@
-- name: Import package.yml
-  ansible.builtin.import_tasks: package.yml
+- name: Install packages
+  ansible.builtin.apt:
+    name:
+      # Utilities
+      - tree
+      - jq
+      - yq
+      # Kubernetes dependencies
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gpg
+      # Helm
+      - apt-transport-https
+      - python3-kubernetes
+    state: present
+    update_cache: true
 
 - name: Import swap_off.yml
   ansible.builtin.import_tasks: swap_off.yml
@@ -45,13 +60,3 @@
   ansible.builtin.import_tasks: kube.yml
   tags:
     - kube
-
-- name: Import helm
-  ansible.builtin.import_tasks: helm.yml
-  tags:
-    - helm
-
-- name: Import ovn_kubernetes
-  ansible.builtin.import_tasks: ovn_kubernetes.yml
-  tags:
-    - ovn_kubernetes

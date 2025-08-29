@@ -1,0 +1,14 @@
+- name: Import kube
+  ansible.builtin.import_tasks: kube.yml
+  tags:
+    - kube
+
+- name: Import helm
+  ansible.builtin.import_tasks: helm.yml
+  tags:
+    - helm
+
+- name: Import ovn_kubernetes
+  ansible.builtin.import_tasks: ovn_kubernetes.yml
+  tags:
+    - ovn_kubernetes

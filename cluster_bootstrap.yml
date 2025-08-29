@@ -1,0 +1,5 @@
+- hosts: masters[0]
+  become: true
+  roles:
+    - common
+    - cluster_bootstrap
