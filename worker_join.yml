@@ -1,0 +1,7 @@
+- hosts:
+    - masters[0]
+    - workers
+  become: true
+  roles:
+    - common
+    - worker_join

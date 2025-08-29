@@ -1,6 +1,10 @@
+kubernetes:
+  control_plane_endpoint: kube.home.tomokon.net
+
 helm:
   gpg_path: /usr/share/keyrings/helm.gpg
 
 ovn_kubernetes:
   version: v1.1.0
+  image_version: release-1.1
   namespace: ovn-kubernetes

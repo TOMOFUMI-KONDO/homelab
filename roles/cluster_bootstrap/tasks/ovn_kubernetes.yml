@@ -20,8 +20,8 @@
     values_files:
       - /tmp/ovn-kubernetes/helm/ovn-kubernetes/values-no-ic.yaml
     values:
-      k8sAPIServer: "https://{{ control_plane_endpoint }}:6443"
+      k8sAPIServer: "https://{{ kubernetes.control_plane_endpoint }}:6443"
       global:
         image:
           repository: ghcr.io/ovn-kubernetes/ovn-kubernetes/ovn-kube-ubuntu
-          tag: master
+          tag: "{{ ovn_kubernetes.image_version }}"
