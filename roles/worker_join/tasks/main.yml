@@ -12,7 +12,6 @@
       ansible.builtin.command:
         cmd: >
           {{ hostvars[groups['masters'][0]].kubeadm_join_command.stdout }}
-            --ignore-preflight-errors=all
         creates: /etc/kubernetes/kubelet.conf
       register: join_result
       failed_when: join_result.rc != 0
