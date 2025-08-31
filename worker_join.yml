@@ -3,5 +3,8 @@
     - workers
   become: true
   roles:
-    - common
-    - worker_join
+    - role: common
+
+    - role: worker_join
+      tags:
+        - join

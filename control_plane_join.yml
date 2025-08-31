@@ -1,0 +1,8 @@
+- hosts: masters
+  become: true
+  roles:
+    - role: common
+
+    - role: control_plane_join
+      tags:
+        - join

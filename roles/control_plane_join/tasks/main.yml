@@ -1,0 +1,63 @@
+- name: Generate control plane join command
+  delegate_to: "{{ groups['masters'][0] }}"
+  run_once: true
+  no_log: true
+  block:
+    - name: Generate certificate key
+      ansible.builtin.command:
+        cmd: kubeadm init phase upload-certs --upload-certs
+      changed_when: false
+      register: kubeadm_upload_certs
+
+    - name: Extract certificate key
+      ansible.builtin.set_fact:
+        kubeadm_certificate_key: "{{ kubeadm_upload_certs.stdout | regex_search('([0-9a-f]{64})') }}"
+      changed_when: false
+
+    - name: Generate join tokens
+      ansible.builtin.command:
+        cmd: kubeadm token create --print-join-command --certificate-key {{ kubeadm_certificate_key }}
+      changed_when: false
+      register: kubeadm_join_command
+
+- name: Join additional control plane nodes
+  when: "'masters' in group_names and ansible_hostname != groups['masters'][0]"
+  block:
+    - name: Join the node to the Kubernetes cluster as control plane
+      ansible.builtin.command:
+        cmd: >
+          {{ hostvars[groups['masters'][0]].kubeadm_join_command.stdout }} --control-plane
+        creates: /etc/kubernetes/admin.conf
+      register: join_result
+      failed_when: join_result.rc != 0
+
+    - name: Create .kube directory
+      ansible.builtin.file:
+        path: "{{ item.dest }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "0755"
+      loop:
+        - dest: /root/.kube
+          owner: root
+          group: root
+        - dest: "/home/{{ ansible_user }}/.kube"
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+
+    - name: Copy admin.conf to .kube/config
+      ansible.builtin.copy:
+        src: /etc/kubernetes/admin.conf
+        dest: "{{ item.dest }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "0600"
+        remote_src: true
+      loop:
+        - dest: /root/.kube/config
+          owner: root
+          group: root
+        - dest: "/home/{{ ansible_user }}/.kube/config"
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"

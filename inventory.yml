@@ -5,6 +5,12 @@ all:
         home-k8s-master01:
           ansible_host: 192.168.1.101
           ansible_user: ubuntu
+        home-k8s-master02:
+          ansible_host: 192.168.1.102
+          ansible_user: ubuntu
+        home-k8s-master03:
+          ansible_host: 192.168.1.103
+          ansible_user: ubuntu
     workers:
       hosts:
         home-k8s-worker01:
