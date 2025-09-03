@@ -9,6 +9,8 @@
             --control-plane-endpoint {{ kubernetes.control_plane_endpoint }}
             --apiserver-advertise-address {{ ansible_host }}
             --skip-phases=addon/kube-proxy
+            --pod-network-cidr {{ kubernetes.pod_network_cidr }}
+            --service-cidr {{ kubernetes.service_cidr }}
         creates: /etc/kubernetes/admin.conf
       register: kubeadm_init
       run_once: true

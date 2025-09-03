@@ -1,5 +1,7 @@
 kubernetes:
   control_plane_endpoint: kube.home.tomokon.net
+  pod_network_cidr: 10.244.0.0/16
+  service_cidr: 10.96.0.0/16
 
 helm:
   gpg_path: /usr/share/keyrings/helm.gpg

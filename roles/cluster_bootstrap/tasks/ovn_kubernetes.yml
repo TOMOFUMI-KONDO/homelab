@@ -21,6 +21,8 @@
       - /tmp/ovn-kubernetes/helm/ovn-kubernetes/values-no-ic.yaml
     values:
       k8sAPIServer: "https://{{ kubernetes.control_plane_endpoint }}:6443"
+      podNetwork: "{{ kubernetes.pod_network_cidr }}"
+      serviceNetwork: "{{ kubernetes.service_cidr }}"
       global:
         image:
           repository: ghcr.io/ovn-kubernetes/ovn-kubernetes/ovn-kube-ubuntu

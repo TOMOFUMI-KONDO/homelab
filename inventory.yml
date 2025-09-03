@@ -19,6 +19,9 @@ all:
         home-k8s-worker02:
           ansible_host: 192.168.1.112
           ansible_user: ubuntu
+        home-k8s-worker03:
+          ansible_host: 192.168.1.113
+          ansible_user: ubuntu
     compute_nodes:
       hosts:
         home-cn01:
