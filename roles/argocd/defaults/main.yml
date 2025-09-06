@@ -1,0 +1,3 @@
+argocd:
+  version: v3.0.16
+  namespace: argocd
