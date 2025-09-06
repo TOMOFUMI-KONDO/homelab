@@ -1,0 +1,26 @@
+- name: Create cert-manager namespace
+  kubernetes.core.k8s:
+    name: "{{ cert_manager.namespace }}"
+    api_version: v1
+    kind: Namespace
+
+- name: Download cert-manager install.yaml to /tmp
+  ansible.builtin.get_url:
+    url: "https://github.com/cert-manager/cert-manager/releases/download/{{ cert_manager.version }}/cert-manager.yaml"
+    dest: /tmp/cert-manager-install.yaml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install cert-manager
+  kubernetes.core.k8s:
+    src: /tmp/cert-manager-install.yaml
+    namespace: "{{ cert_manager.namespace }}"
+
+- name: Create ClusterIssuer
+  ansible.builtin.template:
+    src: templates/issuer.yaml.j2
+    dest: ./cluster-issuer.yaml
+    owner: root
+    group: root
+    mode: "0644"
