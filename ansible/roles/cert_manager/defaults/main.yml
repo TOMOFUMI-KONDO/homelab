@@ -1,5 +1,0 @@
-cert_manager:
-  version: v1.18.2
-  namespace: cert-manager
-
-email: ugax2kontomo0314@gmail.com
