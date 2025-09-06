@@ -1,6 +1,6 @@
 - name: Download Helm GPG key
   ansible.builtin.uri:
-    url: "https://baltocdn.com/helm/signing.asc"
+    url: "https://packages.buildkite.com/helm-linux/helm-debian/gpgkey"
     return_content: true
   register: helm_gpg_key
 
@@ -13,18 +13,15 @@
 
 - name: Add Helm repository
   ansible.builtin.apt_repository:
-    repo: "deb [arch={{ arch }} signed-by={{ helm.gpg_path }}] https://baltocdn.com/helm/stable/debian/ all main"
-    state: present
+    repo: "deb [signed-by={{ helm.gpg_path }}] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main"
     filename: helm-stable-debian
 
 - name: Install Helm
   ansible.builtin.apt:
     name: helm
-    state: present
     update_cache: true
 
 - name: Install helm diff plugin
   kubernetes.core.helm_plugin:
     plugin_path: https://github.com/databus23/helm-diff
-    state: present
     plugin_version: v3.12.5
