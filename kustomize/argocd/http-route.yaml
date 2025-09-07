@@ -5,6 +5,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-http
+      namespace: gateway-system
   hostnames:
     - "argocd.home.tomokon.net"
   rules:
