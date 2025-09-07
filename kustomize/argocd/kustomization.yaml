@@ -7,4 +7,4 @@ resources:
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.0.16/manifests/install.yaml
 
 patches:
-  - path: patch.yaml
+  - path: patch-argocd-cmd-params-cm.yaml
