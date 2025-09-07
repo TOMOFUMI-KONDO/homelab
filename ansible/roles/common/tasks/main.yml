@@ -5,6 +5,7 @@
       - tree
       - jq
       - yq
+      - iputils-arping
       # Kubernetes dependencies
       - apt-transport-https
       - ca-certificates
