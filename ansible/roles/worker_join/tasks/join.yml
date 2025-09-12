@@ -1,0 +1,48 @@
+- name: Generate join tokens
+  ansible.builtin.command:
+    cmd: kubeadm token create --print-join-command
+  delegate_to: "{{ groups['masters'][0] }}"
+  run_once: true
+  changed_when: false
+  register: kubeadm_join_command
+
+- name: Join cluster
+  when: "'masters' not in group_names"
+  block:
+    - name: Join the node to the Kubernetes cluster
+      ansible.builtin.command:
+        cmd: "{{ hostvars[groups['masters'][0]].kubeadm_join_command.stdout }}"
+        creates: /etc/kubernetes/kubelet.conf
+      register: join_result
+      failed_when: join_result.rc != 0
+
+    - name: Create .kube directory
+      ansible.builtin.file:
+        path: "{{ item.dest }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "0755"
+      loop:
+        - dest: /root/.kube
+          owner: root
+          group: root
+        - dest: "/home/{{ ansible_user }}/.kube"
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+
+    - name: Copy admin.conf to .kube/config
+      ansible.builtin.copy:
+        src: /etc/kubernetes/kubelet.conf
+        dest: "{{ item.dest }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "0600"
+        remote_src: true
+      loop:
+        - dest: /root/.kube/config
+          owner: root
+          group: root
+        - dest: "/home/{{ ansible_user }}/.kube/config"
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"

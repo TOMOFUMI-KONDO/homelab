@@ -22,6 +22,17 @@ all:
         home-k8s-worker03:
           ansible_host: 192.168.1.113
           ansible_user: ubuntu
+    ceph:
+      hosts:
+        home-k8s-ceph01:
+          ansible_host: 192.168.1.131
+          ansible_user: ubuntu
+        home-k8s-ceph02:
+          ansible_host: 192.168.1.132
+          ansible_user: ubuntu
+        home-k8s-ceph03:
+          ansible_host: 192.168.1.133
+          ansible_user: ubuntu
     compute_nodes:
       hosts:
         home-cn01:

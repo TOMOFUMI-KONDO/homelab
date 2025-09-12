@@ -1,0 +1,10 @@
+storage_device: /dev/sdb
+
+node_role:
+  label: "node-role.kubernetes.io/ceph"
+  value: "true"
+
+node_taints:
+  - key: "node-role.kubernetes.io/ceph"
+    value: "true"
+    effect: "NoSchedule"

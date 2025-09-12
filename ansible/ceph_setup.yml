@@ -1,0 +1,14 @@
+- hosts:
+    - masters[0]
+    - ceph
+  become: true
+  roles:
+    - role: common
+
+    - role: ceph_setup
+      tags:
+        - ceph
+
+    - role: worker_join
+      tags:
+        - join

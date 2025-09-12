@@ -1,0 +1,36 @@
+- name: Setup ceph nodes
+  when: "'ceph' in group_names"
+  block:
+    - name: Check if storage device exists
+      ansible.builtin.stat:
+        path: "{{ storage_device }}"
+      register: device
+
+    - name: Fail if storage device does not exist
+      ansible.builtin.fail:
+        msg: "Ceph storage device {{ storage_device }} not found. Ensure the device is attached."
+      when: not device.stat.exists
+
+    - name: Check if storage device has a filesystem
+      ansible.builtin.command:
+        cmd: blkid {{ storage_device }}
+      register: device_filesystem
+      # failed_when: device_filesystem.rc not in [0, 2]
+      failed_when: device_filesystem.rc not in [2]
+      changed_when: false
+
+    # - name: When storage device already has a filesystem
+    #   when: device_filesystem.rc == 0
+    #   block:
+    #     - name: Extract filesystem type
+    #       ansible.builtin.set_fact:
+    #         fs_type: "{{ device_filesystem.stdout | regex_search('TYPE=\"([^\"]+)\"', '\\1') }}"
+
+    #     - name: Fail if filesystem is not raw
+    #       ansible.builtin.fail:
+    #         msg: "Device {{ storage_device }} has filesystem type {{ fs_type }}. Ceph requires a raw block device without filesystem."
+    #       when: fs_type == "bluefs"
+
+    - name: Display device status
+      ansible.builtin.debug:
+        msg: "Storage device {{ storage_device }} is available and ready for Ceph"
