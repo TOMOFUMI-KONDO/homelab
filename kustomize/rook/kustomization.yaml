@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/crds.yaml
+  - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/common.yaml
+  - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/csi-operator.yaml
+  - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/operator.yaml
+  - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/cluster.yaml
+
+patches:
+  - path: patch-ceph-cluster.yaml
