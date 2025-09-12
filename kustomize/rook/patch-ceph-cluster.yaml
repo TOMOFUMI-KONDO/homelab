@@ -13,7 +13,7 @@ spec:
                 - key: node-role.kubernetes.io/ceph
                   operator: Exists
       tolerations:
-        - key: ceph
+        - key: node-role.kubernetes.io/ceph
           operator: Equals
           value: "true"
           effect: NoExecute
