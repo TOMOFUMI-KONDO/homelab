@@ -11,9 +11,13 @@ spec:
           nodeSelectorTerms:
             - matchExpressions:
                 - key: node-role.kubernetes.io/ceph
-                  operator: Exists
+                  operator: In
+                  values:
+                    - "true"
+      podAffinity:
+      podAntiAffinity:
+      topologySpreadConstraints:
       tolerations:
         - key: node-role.kubernetes.io/ceph
           operator: Equal
           value: "true"
-          effect: NoExecute
