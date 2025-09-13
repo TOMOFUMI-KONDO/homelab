@@ -13,7 +13,7 @@
 
     - name: Check if storage device has a filesystem
       ansible.builtin.command:
-        cmd: blkid {{ storage_device }}
+        cmd: blkid -s TYPE -o value {{ storage_device }}
       register: device_filesystem
       # 0 is success (filesystem exists), 2 is no filesystem
       failed_when: device_filesystem.rc not in [0, 2]
@@ -22,14 +22,10 @@
     - name: When storage device already has a filesystem
       when: device_filesystem.rc == 0
       block:
-        - name: Extract filesystem type
-          ansible.builtin.set_fact:
-            fs_type: "{{ device_filesystem.stdout | regex_search('TYPE=\"([^\"]+)\"', '\\1') }}"
-
         - name: Fail if filesystem is not for Ceph
           ansible.builtin.fail:
-            msg: "Device {{ storage_device }} has filesystem type {{ fs_type }}."
-          when: fs_type != "ceph_bluestore"
+            msg: "Device {{ storage_device }} has filesystem type {{ device_filesystem.stdout }}."
+          when: device_filesystem.stdout != "ceph_bluestore"
 
     - name: Display device status
       ansible.builtin.debug:
