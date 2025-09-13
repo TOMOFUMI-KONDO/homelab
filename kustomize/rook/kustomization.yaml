@@ -11,3 +11,4 @@ resources:
 
 patches:
   - path: patch-ceph-cluster.yaml
+  - path: patch-toolbox.yaml
