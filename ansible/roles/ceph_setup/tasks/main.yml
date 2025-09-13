@@ -22,10 +22,14 @@
     - name: When storage device already has a filesystem
       when: device_filesystem.rc == 0
       block:
+        - name: Extract filesystem type
+          ansible.builtin.set_fact:
+            fs_type: "{{ device_filesystem.stdout | trim }}"
+
         - name: Fail if filesystem is not for Ceph
           ansible.builtin.fail:
-            msg: "Device {{ storage_device }} has filesystem type {{ device_filesystem.stdout }}."
-          when: device_filesystem.stdout != "ceph_bluestore"
+            msg: "Device {{ storage_device }} has filesystem type {{ fs_type }}."
+          when: fs_type != "ceph_bluestore"
 
     - name: Display device status
       ansible.builtin.debug:
