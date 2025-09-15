@@ -55,8 +55,8 @@ parameters:
   # in hyperconverged settings where the volume is mounted on the same node as the osds.
   csi.storage.k8s.io/fstype: ext4
 
-# Delete the rbd volume when a PVC is deleted
-reclaimPolicy: Delete
+# Retain the rbd volume even if a PVC is deleted
+reclaimPolicy: Retain
 
 # Optional, if you want to add dynamic resize for PVC.
 # For now only ext3, ext4, xfs resize support provided, like in Kubernetes itself.
