@@ -11,4 +11,4 @@ spec:
   rules:
     - backendRefs:
         - name: vmsingle-vm-single
-          port: 8428
+          port: 8429
