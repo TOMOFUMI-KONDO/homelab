@@ -3,3 +3,6 @@ kind: Kustomization
 
 resources:
   - https://github.com/VictoriaMetrics/operator/releases/download/v0.63.0/install-no-webhook.yaml
+
+patches:
+  - path: patch-namespace.yaml
