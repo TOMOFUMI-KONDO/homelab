@@ -5,3 +5,4 @@ namespace: vm
 
 resources:
   - vm-single.yaml
+  - http-route.yaml
