@@ -8,4 +8,6 @@ spec:
   scrapeInterval: 30s
   scrapeTimeout: 10s
   remoteWrite:
-    - url: "http://vmsingle-vm-single.vm.svc:8429/api/v1/write"
+    - url: "http://vmsingle-vm-single.vm.svc:8428/api/v1/write"
+  configReloaderExtraArgs:
+    - --reload-url=http://127.0.0.1:8429/-/reload
