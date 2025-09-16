@@ -3,5 +3,11 @@ kind: Kustomization
 
 namespace: node-exporter
 
+labels:
+  - pairs:
+      app.kubernetes.io/name: node-exporter
+      app.kubernetes.io/instance: node-exporter
+      app.kubernetes.io/managed-by: kustomize
+
 resources:
   - vm-service-scrape.yaml
