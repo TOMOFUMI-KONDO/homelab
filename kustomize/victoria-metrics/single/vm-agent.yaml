@@ -8,4 +8,4 @@ spec:
   scrapeInterval: 30s
   scrapeTimeout: 10s
   remoteWrite:
-    - url: "http://vm-single.vm.svc:8428/api/v1/write"
+    - url: "http://vmsingle-vm-single.vm.svc:8428/api/v1/write"
