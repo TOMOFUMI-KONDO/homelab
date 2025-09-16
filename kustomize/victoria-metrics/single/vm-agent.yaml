@@ -1,0 +1,11 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAgent
+metadata:
+  name: vm-agent
+spec:
+  selectAllByDefault: true
+  replicaCount: 1
+  scrapeInterval: 30s
+  scrapeTimeout: 10s
+  remoteWrite:
+    - url: "http://vm-single.vm.svc:8428/api/v1/write"
