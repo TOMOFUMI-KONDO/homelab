@@ -2,6 +2,9 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMSingle
 metadata:
   name: vm-single
+  labels:
+    app.kubernetes.io/name: vm-single
+    app.kubernetes.io/component: single-node
 spec:
   storage:
     storageClassName: rook-ceph-block

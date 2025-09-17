@@ -2,6 +2,9 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMAgent
 metadata:
   name: vm-agent
+  labels:
+    app.kubernetes.io/name: vm-agent
+    app.kubernetes.io/component: scrape
 spec:
   selectAllByDefault: true
   replicaCount: 1
