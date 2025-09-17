@@ -3,6 +3,10 @@ kind: Kustomization
 
 namespace: metallb-system
 
+labels:
+  app.kubernetes.io/part-of: metallb
+  app.kubernetes.io/managed-by: kustomize
+
 resources:
   - github.com/metallb/metallb/config/native?ref=v0.15.2
   - ip-address-pool.yaml
