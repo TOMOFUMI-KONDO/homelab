@@ -3,10 +3,15 @@ kind: Kustomization
 
 namespace: argocd
 
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+
 resources:
   - namespace.yaml
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.0.16/manifests/install.yaml
   - http-route.yaml
+  - vm-service-scrape-metrics.yaml
 
 patches:
   - path: patch-argocd-cmd-params-cm.yaml
