@@ -12,3 +12,4 @@ resources:
   - vm-single.yaml
   - vm-agent.yaml
   - http-route.yaml
+  - vm-node-scrape-cadvisor.yaml
