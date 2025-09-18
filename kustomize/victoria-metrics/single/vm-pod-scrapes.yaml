@@ -10,7 +10,7 @@ spec:
       tlsConfig:
         caFile: "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
       bearerTokenFile: "/var/run/secrets/kubernetes.io/serviceaccount/token"
-      portNumber: 10257
+      targetPort: 10257
       relabelConfigs:
         - action: labelmap
           regex: __meta_kubernetes_pod_label_(.+)
