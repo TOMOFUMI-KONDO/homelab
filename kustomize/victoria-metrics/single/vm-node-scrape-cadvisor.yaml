@@ -6,13 +6,15 @@ metadata:
     app.kubernetes.io/name: cadvisor-metrics
 spec:
   scheme: "https"
-  proxyURL: https://kubernetes.default.svc:443
   tlsConfig:
     caFile: "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
   bearerTokenFile: "/var/run/secrets/kubernetes.io/serviceaccount/token"
   relabelConfigs:
     - action: labelmap
       regex: __meta_kubernetes_node_label_(.+)
+
+    - targetLabel: __address__
+      replacement: kubernetes.default.svc:443
 
     - sourceLabels: [__meta_kubernetes_node_name]
       regex: (.+)
