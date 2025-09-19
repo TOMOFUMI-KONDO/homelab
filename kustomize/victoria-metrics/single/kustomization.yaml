@@ -13,4 +13,3 @@ resources:
   - vm-agent.yaml
   - http-route.yaml
   - vm-node-scrapes.yaml
-  - vm-pod-scrapes.yaml
