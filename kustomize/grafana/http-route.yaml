@@ -4,11 +4,15 @@ metadata:
   name: grafana
 spec:
   parentRefs:
-    - name: envoy-http
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-http
       namespace: gateway-system
   hostnames:
     - "grafana.home.tomokon.net"
   rules:
     - backendRefs:
-        - name: grafana
+        - group: ""
+          kind: Service
+          name: grafana
           port: 3000

@@ -8,11 +8,15 @@ metadata:
     app.kubernetes.io/part-of: argocd
 spec:
   parentRefs:
-    - name: envoy-http
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-http
       namespace: gateway-system
   hostnames:
     - "argocd.home.tomokon.net"
   rules:
     - backendRefs:
-        - name: argocd-server
+        - group: ""
+          kind: Service
+          name: argocd-server
           port: 80
