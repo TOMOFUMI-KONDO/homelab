@@ -9,3 +9,4 @@ labels:
 
 resources:
   - argocd-core.yaml
+  - cert-manager.yaml

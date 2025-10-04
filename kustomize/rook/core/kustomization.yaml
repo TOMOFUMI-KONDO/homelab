@@ -12,9 +12,6 @@ resources:
   - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/cluster.yaml
   - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/toolbox.yaml
 
-  - ceph-block-pool.yaml
-  - storage-class-block.yaml
-
 patches:
   - path: patch-ceph-cluster.yaml
   - path: patch-toolbox.yaml
