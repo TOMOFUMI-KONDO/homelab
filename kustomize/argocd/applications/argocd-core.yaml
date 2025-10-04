@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-core
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    targetRevision: main
+    path: kustomize/argocd/core
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
