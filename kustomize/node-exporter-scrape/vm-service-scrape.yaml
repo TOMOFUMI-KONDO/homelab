@@ -2,7 +2,8 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: node-exporter-scrape
-  app.kubernetes.io/name: node-exporter-scrape
+  labels:
+    app.kubernetes.io/name: node-exporter-scrape
 spec:
   endpoints:
     - port: metrics

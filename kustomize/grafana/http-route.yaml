@@ -11,8 +11,13 @@ spec:
   hostnames:
     - "grafana.home.tomokon.net"
   rules:
-    - backendRefs:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
         - group: ""
           kind: Service
           name: grafana
           port: 3000
+          weight: 1
