@@ -8,5 +8,18 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
+  - argocd-applications.yaml
   - argocd-core.yaml
-  - cert-manager.yaml
+  - cert-manager-core.yaml
+  - envoy-gateway-core.yaml
+  - envoy-gateway-instance.yaml
+  - grafana.yml
+  - kube-state-metrics.yaml
+  - metallb-core.yaml
+  - metallb-instance.yaml
+  - node-exporter-scrape.yaml
+  - node-exporter.yaml
+  - rook-core.yaml
+  - rook-instance.yaml
+  - victoria-metrics-core.yaml
+  - victoria-metrics-instance.yaml

@@ -5,6 +5,7 @@ namespace: gateway-system
 
 labels:
   - pairs:
+      app.kubernetes.io/part-of: gateway
       app.kubernetes.io/managed-by: kustomize
 
 resources:

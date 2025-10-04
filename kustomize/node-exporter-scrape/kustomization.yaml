@@ -5,7 +5,7 @@ namespace: node-exporter
 
 labels:
   - pairs:
-      app.kubernetes.io/name: node-exporter
+      app.kubernetes.io/part-of: node-exporter
       app.kubernetes.io/managed-by: kustomize
 
 resources:
