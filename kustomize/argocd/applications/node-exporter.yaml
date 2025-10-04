@@ -11,10 +11,10 @@ spec:
     helm:
       values: |
         tolerations:
-        - effect: NoSchedule
-          operator: Exists
-        - effect: NoExecute
-          operator: Exists
+          - effect: NoSchedule
+            operator: Exists
+          - effect: NoExecute
+            operator: Exists
   destination:
     server: https://kubernetes.default.svc
     namespace: node-exporter
