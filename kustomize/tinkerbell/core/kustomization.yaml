@@ -10,4 +10,4 @@ labels:
 
 resources:
   - namespace.yaml
-  - pvc.yaml
+  - hookos-pvc.yaml

@@ -21,5 +21,6 @@ resources:
   - node-exporter.yaml
   - rook-core.yaml
   - rook-instance.yaml
+  - tinkerbell-core.yaml
   - victoria-metrics-core.yaml
   - victoria-metrics-instance.yaml

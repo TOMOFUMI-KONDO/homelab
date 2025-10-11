@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: tnikerbel-core-kustomize
+  name: tinkerbell-core-kustomize
 spec:
   project: default
   source:
