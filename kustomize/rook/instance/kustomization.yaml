@@ -11,3 +11,4 @@ labels:
 resources:
   - ceph-block-pool.yaml
   - storage-class-block.yaml
+  - filesystem.yaml
