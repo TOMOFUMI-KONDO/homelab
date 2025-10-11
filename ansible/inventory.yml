@@ -33,6 +33,11 @@ all:
         home-k8s-ceph03:
           ansible_host: 192.168.1.133
           ansible_user: ubuntu
+    tinkerbell:
+      hosts:
+        home-k8s-tinkerbell01:
+          ansible_host: 192.168.1.52
+          ansible_user: ubuntu
     compute_nodes:
       hosts:
         home-cn01:

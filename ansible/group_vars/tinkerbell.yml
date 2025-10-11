@@ -1,0 +1,8 @@
+node_role:
+  label: "node-role.kubernetes.io/tinkerbell"
+  value: "true"
+
+node_taints:
+  - key: "node-role.kubernetes.io/tinkerbell"
+    value: "true"
+    effect: "NoExecute"
