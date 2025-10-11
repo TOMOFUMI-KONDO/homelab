@@ -58,7 +58,7 @@ parameters:
   csi.storage.k8s.io/fstype: ext4
 
 # Retain the rbd volume even if a PVC is deleted
-reclaimPolicy: Delete
+reclaimPolicy: Retain
 
 # Optional, if you want to add dynamic resize for PVC.
 # For now only ext3, ext4, xfs resize support provided, like in Kubernetes itself.
