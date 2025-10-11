@@ -4,7 +4,6 @@ metadata:
   name: replicapool
   labels:
     app.kubernetes.io/name: replicapool
-    app.kubernetes.io/part-of: rook-ceph
 spec:
   failureDomain: host
   replicated:
