@@ -9,5 +9,4 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
-  - namespace.yaml
-  - pvc.yaml
+  - download-image.yaml
