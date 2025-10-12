@@ -10,3 +10,4 @@ labels:
 
 resources:
   - download-image.yaml
+  - hardware.yaml

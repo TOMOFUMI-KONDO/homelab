@@ -1,0 +1,25 @@
+apiVersion: "tinkerbell.org/v1alpha1"
+kind: Hardware
+metadata:
+  name: home-cn01
+  labels:
+    app.kubernetes.io/name: home-cn01
+spec:
+  disks:
+    - device: /dev/sda
+  interfaces:
+    - dhcp:
+        arch: x86_64
+        hostname: home-cn01
+        ip:
+          address: 192.168.1.21
+          netmask: 255.255.255.0
+          gateway: 192.168.1.1
+        lease_time: 86400
+        mac: a0:66:10:11:ed:b5
+        name_servers:
+          - 192.168.1.51
+        uefi: true
+      netboot:
+        allowPXE: true
+        allowWorkflow: true
