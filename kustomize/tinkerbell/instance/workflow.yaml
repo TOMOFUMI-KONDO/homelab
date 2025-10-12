@@ -1,0 +1,9 @@
+apiVersion: "tinkerbell.org/v1alpha1"
+kind: Workflow
+metadata:
+  name: home-cn01
+spec:
+  templateRef: ubuntu-noble
+  hardwareRef: home-cn01
+  hardwareMap:
+    device_1: a0:66:10:11:ed:b5

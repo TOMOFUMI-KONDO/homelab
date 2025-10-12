@@ -11,3 +11,5 @@ labels:
 resources:
   - download-image.yaml
   - hardware.yaml
+  - template.yaml
+  - workflow.yaml
