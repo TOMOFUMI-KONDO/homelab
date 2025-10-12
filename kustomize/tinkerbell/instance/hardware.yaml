@@ -20,6 +20,7 @@ spec:
         name_servers:
           - 192.168.1.51
         uefi: true
+      disableDhcp: false
       netboot:
         allowPXE: true
         allowWorkflow: true
