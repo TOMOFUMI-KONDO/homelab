@@ -103,6 +103,7 @@ spec:
             environment:
               BLOCK_DEVICE: {{ formatPartition ( index .Hardware.Disks 0 ) 16 }}
               FS_TYPE: ext4
+              GRUBCFG_PATH: grub/grub.cfg
               IMAGE: quay.io/tinkerbell/actions/kexec:latest
               WAIT_SECONDS: 10
             volumes:
