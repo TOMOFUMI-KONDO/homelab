@@ -101,7 +101,7 @@ spec:
             timeout: 90
             pid: host
             environment:
-              BLOCK_DEVICE: {{ formatPartition ( index .Hardware.Disks 0 ) 1 }}
+              BLOCK_DEVICE: {{ formatPartition ( index .Hardware.Disks 0 ) 16 }}
               FS_TYPE: ext4
               IMAGE: quay.io/tinkerbell/actions/kexec:latest
               WAIT_SECONDS: 10
