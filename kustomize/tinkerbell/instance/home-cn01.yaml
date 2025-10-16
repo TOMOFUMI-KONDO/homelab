@@ -24,3 +24,11 @@ spec:
       netboot:
         allowPXE: true
         allowWorkflow: true
+---
+apiVersion: "tinkerbell.org/v1alpha1"
+kind: Workflow
+metadata:
+  name: home-cn01
+spec:
+  templateRef: ubuntu-noble
+  hardwareRef: home-cn01

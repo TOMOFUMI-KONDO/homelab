@@ -10,8 +10,8 @@ spec:
     name: ubuntu-noble
     global_timeout: 3600
     tasks:
-      - name: "os installation"
-        worker: "{{.device_1}}"
+      - name: os installation
+        worker: {{ (index .Hardware.Interfaces 0).DHCP.MAC }}
         volumes:
           - /dev:/dev
           - /dev/console:/dev/console

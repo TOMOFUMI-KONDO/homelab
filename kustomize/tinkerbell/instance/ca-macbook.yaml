@@ -1,0 +1,21 @@
+apiVersion: "tinkerbell.org/v1alpha1"
+kind: Hardware
+metadata:
+  name: ca-macbook
+  labels:
+    app.kubernetes.io/name: ca-macbook
+spec:
+  interfaces:
+    - dhcp:
+        ip:
+          address: 192.168.1.240
+          netmask: 255.255.255.0
+          gateway: 192.168.1.1
+        lease_time: 86400
+        mac: 5c:e9:1e:83:10:40
+        name_servers:
+          - 192.168.1.51
+      disableDhcp: false
+      netboot:
+        allowPXE: false
+        allowWorkflow: false
