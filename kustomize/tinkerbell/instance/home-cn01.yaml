@@ -7,6 +7,20 @@ metadata:
 spec:
   disks:
     - device: /dev/sda
+  metadata:
+    instance:
+      hostname: home-cn01
+      userdata: |
+        #cloud-config
+        ssh_pwauth: true
+        users:
+          - name: ubuntu
+            groups: [sudo]
+            shell: /bin/bash
+            lock_passwd: false
+            passwd: "$6$CGz.kYMsNmBnz.Aj$nO7V.1uFBvrWkvCWTeU74ONdUd6uwNUa1pKffjTpEIRK1I75ZU2ZvI91WvKQNd5CshVnot3x.vmjreKBFwrI.1"
+            ssh_authorized_keys:
+              - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDBD+g8OkfTz7QQ1ZBc3PWJEe3t6uqVUKBaCVVRA8Pij"
   interfaces:
     - dhcp:
         arch: x86_64
@@ -30,5 +44,7 @@ kind: Workflow
 metadata:
   name: home-cn01
 spec:
-  templateRef: ubuntu-noble
+  templateRef: reboot
   hardwareRef: home-cn01
+  hardwareMap:
+    image: noble-server-cloudimg-amd64.raw.gz

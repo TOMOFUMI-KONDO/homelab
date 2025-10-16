@@ -10,6 +10,7 @@ labels:
 
 resources:
   - download-image.yaml
-  - template.yaml
+  - template-sample.yaml
+  - template-reboot.yaml
   - home-cn01.yaml
   - ca-macbook.yaml
