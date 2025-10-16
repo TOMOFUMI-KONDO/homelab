@@ -15,5 +15,6 @@ spec:
       - CreateNamespace=true
       - ServerSideApply=true
     automated:
+      enabled: false
       prune: true
       selfHeal: true
