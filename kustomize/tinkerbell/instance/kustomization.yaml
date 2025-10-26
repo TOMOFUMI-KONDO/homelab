@@ -14,3 +14,4 @@ resources:
   - template-reboot.yaml
   - home-cn01.yaml
   - ca-macbook.yaml
+  - my-macbook.yaml
