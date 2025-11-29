@@ -36,12 +36,6 @@ spec:
         deployment:
           agentImageTag: v0.21.0
           imageTag: v0.21.0
-          nodeSelector:
-            node-role.kubernetes.io/tinkerbell: "true"
-          tolerations:
-            - key: "node-role.kubernetes.io/tinkerbell"
-              operator: "Equal"
-              value: "true"
         service:
           lbClass: ""
         optional:
