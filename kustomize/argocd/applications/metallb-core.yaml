@@ -6,7 +6,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
-    targetRevision: tinkerbell
+    targetRevision: main
     path: kustomize/metallb/core
   destination:
     server: https://kubernetes.default.svc
