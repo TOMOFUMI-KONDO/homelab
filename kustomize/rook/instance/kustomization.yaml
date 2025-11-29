@@ -3,6 +3,13 @@ kind: Kustomization
 
 namespace: rook-ceph
 
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: rook-ceph
+      app.kubernetes.io/managed-by: kustomize
+
 resources:
   - ceph-block-pool.yaml
   - storage-class-block.yaml
+  - filesystem.yaml
+  - storage-class-fs.yaml

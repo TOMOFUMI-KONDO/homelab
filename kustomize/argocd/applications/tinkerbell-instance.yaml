@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tinkerbell-instance
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    targetRevision: main
+    path: kustomize/tinkerbell/instance
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

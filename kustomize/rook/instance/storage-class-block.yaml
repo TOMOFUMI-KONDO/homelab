@@ -4,7 +4,6 @@ metadata:
   name: rook-ceph-block
   labels:
     app.kubernetes.io/name: rook-ceph-block
-    app.kubernetes.io/part-of: rook-ceph
 # Change "rook-ceph" provisioner prefix to match the operator namespace if needed
 provisioner: rook-ceph.rbd.csi.ceph.com
 parameters:

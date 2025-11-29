@@ -1,0 +1,50 @@
+apiVersion: "tinkerbell.org/v1alpha1"
+kind: Hardware
+metadata:
+  name: home-cn01
+  labels:
+    app.kubernetes.io/name: home-cn01
+spec:
+  disks:
+    - device: /dev/sda
+  metadata:
+    instance:
+      hostname: home-cn01
+      userdata: |
+        #cloud-config
+        ssh_pwauth: true
+        users:
+          - name: ubuntu
+            groups: [sudo]
+            shell: /bin/bash
+            lock_passwd: false
+            passwd: "$6$CGz.kYMsNmBnz.Aj$nO7V.1uFBvrWkvCWTeU74ONdUd6uwNUa1pKffjTpEIRK1I75ZU2ZvI91WvKQNd5CshVnot3x.vmjreKBFwrI.1"
+            ssh_authorized_keys:
+              - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDBD+g8OkfTz7QQ1ZBc3PWJEe3t6uqVUKBaCVVRA8Pij"
+  interfaces:
+    - dhcp:
+        arch: x86_64
+        hostname: home-cn01
+        ip:
+          address: 192.168.1.21
+          netmask: 255.255.255.0
+          gateway: 192.168.1.1
+        lease_time: 86400
+        mac: a0:66:10:11:ed:b5
+        name_servers:
+          - 192.168.1.51
+        uefi: true
+      disableDhcp: false
+      netboot:
+        allowPXE: true
+        allowWorkflow: true
+---
+apiVersion: "tinkerbell.org/v1alpha1"
+kind: Workflow
+metadata:
+  name: home-cn01
+spec:
+  templateRef: reboot
+  hardwareRef: home-cn01
+  hardwareMap:
+    image: noble-server-cloudimg-amd64.raw.gz
