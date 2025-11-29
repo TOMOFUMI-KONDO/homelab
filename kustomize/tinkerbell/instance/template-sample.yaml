@@ -101,7 +101,7 @@ spec:
             timeout: 90
             pid: host
             environment:
-              BLOCK_DEVICE: {{ formatPartition ( index .Hardware.Disks 0 ) 16 }}
+              BLOCK_DEVICE: {{ formatPartition ( index .Hardware.Disks 0 ) 1 }}
               FS_TYPE: ext4
               GRUBCFG_PATH: grub/grub.cfg
               IMAGE: quay.io/tinkerbell/actions/kexec:latest
