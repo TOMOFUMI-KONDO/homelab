@@ -8,7 +8,6 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
-  - argocd-applications.yaml
   - argocd-core.yaml
   - cert-manager-core.yaml
   - envoy-gateway-core.yaml
