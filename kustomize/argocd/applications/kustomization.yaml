@@ -19,6 +19,7 @@ resources:
   - metallb-instance.yaml
   - node-exporter-scrape.yaml
   - node-exporter.yaml
+  - os-image-repo.yaml
   - rook-core.yaml
   - rook-instance.yaml
   - tinkerbell-core.yaml

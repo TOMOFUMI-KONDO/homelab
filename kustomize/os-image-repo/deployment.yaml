@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: os-image-repo-server
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        # Main nginx container
+        - name: nginx
+          image: nginx:1.28.0-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: images
+              mountPath: /usr/share/nginx/html/images
+              readOnly: true
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+
+        # Metrics exporter sidecar
+        - name: nginx-exporter
+          image: nginx/nginx-prometheus-exporter:1.5.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -nginx.scrape-uri=http://127.0.0.1/nginx_status
+          ports:
+            - containerPort: 9113
+              name: metrics
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+
+      volumes:
+        - name: images
+          persistentVolumeClaim:
+            claimName: os-image-repo-pvc
+        - name: nginx-config
+          configMap:
+            name: nginx-config

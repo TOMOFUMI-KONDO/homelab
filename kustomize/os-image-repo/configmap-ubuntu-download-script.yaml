@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ubuntu-download-script
+data:
+  download.sh: |-
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    VERSION=$1  # e.g., "22.04" or "24.04"
+    RELEASE_NAME=$2  # e.g., "jammy" or "noble"
+    BASE_URL="https://cloud-images.ubuntu.com/releases/${RELEASE_NAME}/release"
+    IMAGE_FILE="ubuntu-${VERSION}-server-cloudimg-amd64.img"
+    OUTPUT_DIR="/images/ubuntu/${VERSION}"
+    TEMP_DIR="/images/.tmp"
+
+    echo "Downloading Ubuntu ${VERSION} (${RELEASE_NAME})..."
+
+    # Create directories
+    mkdir -p "${OUTPUT_DIR}" "${TEMP_DIR}"
+
+    # Download image
+    echo "Fetching ${IMAGE_FILE}..."
+    wget -q --show-progress "${BASE_URL}/${IMAGE_FILE}" -O "${TEMP_DIR}/${IMAGE_FILE}"
+
+    # Download checksums
+    echo "Fetching SHA256SUMS..."
+    wget -q "${BASE_URL}/SHA256SUMS" -O "${TEMP_DIR}/SHA256SUMS"
+
+    # Verify checksum
+    echo "Verifying checksum..."
+    cd "${TEMP_DIR}"
+    grep "${IMAGE_FILE}" SHA256SUMS | sha256sum -c -
+
+    # Move to final location
+    echo "Installing image..."
+    mv "${TEMP_DIR}/${IMAGE_FILE}" "${OUTPUT_DIR}/${IMAGE_FILE}"
+
+    # Cleanup
+    rm -f "${TEMP_DIR}/SHA256SUMS"
+
+    echo "Successfully downloaded and verified Ubuntu ${VERSION}"

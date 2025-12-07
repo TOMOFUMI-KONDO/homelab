@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-ubuntu-2204
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: bash:5.3.8-alpine3.23
+          command: ["/script/download.sh"]
+          args:
+            - "22.04"
+            - "jammy"
+          volumeMounts:
+            - name: images
+              mountPath: /images
+            - name: script
+              mountPath: /script
+      volumes:
+        - name: images
+          persistentVolumeClaim:
+            claimName: os-image-repo-pvc
+        - name: script
+          configMap:
+            name: ubuntu-download-script
+            defaultMode: 0700
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-ubuntu-2404
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: bash:5.3.8-alpine3.23
+          command: ["/script/download.sh"]
+          args:
+            - "24.04"
+            - "noble"
+          volumeMounts:
+            - name: images
+              mountPath: /images
+            - name: script
+              mountPath: /script
+      volumes:
+        - name: images
+          persistentVolumeClaim:
+            claimName: os-image-repo-pvc
+        - name: script
+          configMap:
+            name: ubuntu-download-script
+            defaultMode: 0700
