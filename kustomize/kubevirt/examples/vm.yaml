@@ -3,7 +3,7 @@ kind: VirtualMachine
 metadata:
   name: testvm
 spec:
-  runStrategy: Halted
+  runStrategy: Always
   template:
     metadata:
       labels:
@@ -34,4 +34,9 @@ spec:
             image: quay.io/kubevirt/cirros-container-disk-demo
         - name: cloudinitdisk
           cloudInitNoCloud:
-            userDataBase64: SGkuXG4=
+            userData: |-
+              #cloud-config
+              chpasswd:
+                expire: false
+              user: ubuntu
+              password: ubuntu
