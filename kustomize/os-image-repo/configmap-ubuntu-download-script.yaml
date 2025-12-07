@@ -21,7 +21,7 @@ data:
 
     # Download image
     echo "Fetching ${IMAGE_FILE}..."
-    wget -q --show-progress "${BASE_URL}/${IMAGE_FILE}" -O "${TEMP_DIR}/${IMAGE_FILE}"
+    wget "${BASE_URL}/${IMAGE_FILE}" -O "${TEMP_DIR}/${IMAGE_FILE}"
 
     # Download checksums
     echo "Fetching SHA256SUMS..."
