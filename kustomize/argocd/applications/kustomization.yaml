@@ -15,6 +15,7 @@ resources:
   - grafana.yml
   - kube-state-metrics.yaml
   - kubevirt-core.yaml
+  - kubevirt-examples.yaml
   - metallb-core.yaml
   - metallb-instance.yaml
   - node-exporter-scrape.yaml
