@@ -6,7 +6,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
-    targetRevision: kubevirt
+    targetRevision: main
     path: kustomize/kubevirt/core
   destination:
     server: https://kubernetes.default.svc
