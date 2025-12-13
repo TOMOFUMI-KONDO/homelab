@@ -10,7 +10,7 @@ spec:
     targetRevision: v1.5.0
   destination:
     server: https://kubernetes.default.svc
-    namespace: envoy-gateway-system
+    namespace: gateway-system
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

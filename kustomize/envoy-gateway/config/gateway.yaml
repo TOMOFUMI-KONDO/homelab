@@ -2,8 +2,6 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: envoy-http
-  labels:
-    app.kubernetes.io/name: envoy-http
 spec:
   gatewayClassName: envoy
   listeners:
