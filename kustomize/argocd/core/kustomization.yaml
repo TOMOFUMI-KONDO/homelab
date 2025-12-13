@@ -10,8 +10,6 @@ labels:
 resources:
   - namespace.yaml
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.1.8/manifests/install.yaml
-  - http-route.yaml
-  - vm-service-scrape-metrics.yaml
 
 patches:
   - path: patch-argocd-cmd-params-cm.yaml

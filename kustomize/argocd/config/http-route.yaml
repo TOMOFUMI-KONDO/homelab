@@ -3,9 +3,7 @@ kind: HTTPRoute
 metadata:
   name: argocd-server
   labels:
-    app.kubernetes.io/name: argocd-server
     app.kubernetes.io/component: server
-    app.kubernetes.io/part-of: argocd
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io

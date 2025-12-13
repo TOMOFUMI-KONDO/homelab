@@ -3,9 +3,7 @@ kind: VMServiceScrape
 metadata:
   name: argocd-metrics
   labels:
-    app.kubernetes.io/name: argocd-metrics
     app.kubernetes.io/component: metrics
-    app.kubernetes.io/part-of: argocd
 spec:
   endpoints:
     - port: metrics
@@ -18,9 +16,7 @@ kind: VMServiceScrape
 metadata:
   name: argocd-server-metrics
   labels:
-    app.kubernetes.io/name: argocd-server-metrics
-    app.kubernetes.io/component: server
-    app.kubernetes.io/part-of: argocd
+    app.kubernetes.io/component: server-metrics
 spec:
   endpoints:
     - port: metrics
