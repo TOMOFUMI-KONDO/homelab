@@ -9,6 +9,7 @@ labels:
 
 resources:
   - argocd-core.yaml
+  - argocd-config.yaml
   - cert-manager-core.yaml
   - envoy-gateway-core.yaml
   - envoy-gateway-instance.yaml
