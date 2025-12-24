@@ -17,7 +17,7 @@ resources:
   - kube-state-metrics.yaml
   - kubevirt-core.yaml
   - metallb-core.yaml
-  - metallb-instance.yaml
+  - metallb-config.yaml
   - node-exporter-scrape.yaml
   - node-exporter.yaml
   - os-image-repo.yaml
