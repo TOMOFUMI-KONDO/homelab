@@ -1,13 +1,13 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: victoria-metrics-instance
+  name: victoria-metrics-config
 spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
     targetRevision: main
-    path: kustomize/victoria-metrics/instance
+    path: kustomize/victoria-metrics/config
   destination:
     server: https://kubernetes.default.svc
   syncPolicy:

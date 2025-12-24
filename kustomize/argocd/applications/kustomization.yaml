@@ -24,6 +24,6 @@ resources:
   - rook-core.yaml
   - rook-config.yaml
   - tinkerbell-core.yaml
-  - tinkerbell-instance.yaml
+  - tinkerbell-config.yaml
   - victoria-metrics-core.yaml
-  - victoria-metrics-instance.yaml
+  - victoria-metrics-config.yaml
