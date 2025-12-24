@@ -12,7 +12,7 @@ resources:
   - argocd-config.yaml
   - cert-manager-core.yaml
   - envoy-gateway-core.yaml
-  - envoy-gateway-instance.yaml
+  - envoy-gateway-config.yaml
   - grafana.yml
   - kube-state-metrics.yaml
   - kubevirt-core.yaml
