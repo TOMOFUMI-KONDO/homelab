@@ -22,7 +22,7 @@ resources:
   - node-exporter.yaml
   - os-image-repo.yaml
   - rook-core.yaml
-  - rook-instance.yaml
+  - rook-config.yaml
   - tinkerbell-core.yaml
   - tinkerbell-instance.yaml
   - victoria-metrics-core.yaml
