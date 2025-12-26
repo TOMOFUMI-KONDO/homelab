@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kagent-core
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    chart: kagent
+    repoURL: ghcr.io/kagent-dev/kagent/helm
+    targetRevision: v0.7.7
+    helm:
+      values: |
+        # Minimal agent installation
+        # Only enable k8s-agent for basic Kubernetes operations
+        agents:
+          k8s-agent:
+            enabled: true
+          kgateway-agent:
+            enabled: false
+          istio-agent:
+            enabled: false
+          promql-agent:
+            enabled: false
+          observability-agent:
+            enabled: false
+          argo-rollouts-agent:
+            enabled: false
+          helm-agent:
+            enabled: false
+          cilium-policy-agent:
+            enabled: false
+          cilium-manager-agent:
+            enabled: false
+          cilium-debug-agent:
+            enabled: false
+
+        # Disable optional MCP tools
+        tools:
+          grafana-mcp:
+            enabled: false
+          querydoc:
+            enabled: false
+
+        # LLM Provider configuration
+        # Create secret before deploying:
+        #   kubectl create secret generic kagent-openai \
+        #     --namespace kagent \
+        #     --from-literal=OPENAI_API_KEY=<your-api-key>
+        providers:
+          default: openAI
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kagent
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

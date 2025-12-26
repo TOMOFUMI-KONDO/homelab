@@ -27,3 +27,5 @@ resources:
   - tinkerbell-config.yaml
   - victoria-metrics-core.yaml
   - victoria-metrics-config.yaml
+  - kagent-crds.yaml
+  - kagent-core.yaml
