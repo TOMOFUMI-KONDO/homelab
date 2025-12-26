@@ -11,6 +11,7 @@ spec:
     repoURL: ghcr.io/kagent-dev/kagent/helm
     targetRevision: 0.7.7
     helm:
+      releaseName: kagent
       values: |
         # Minimal agent installation
         # Only enable k8s-agent for basic Kubernetes operations
