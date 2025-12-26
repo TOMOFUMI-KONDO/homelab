@@ -9,7 +9,7 @@ spec:
   source:
     chart: kagent
     repoURL: ghcr.io/kagent-dev/kagent/helm
-    targetRevision: v0.7.7
+    targetRevision: 0.7.7
     helm:
       values: |
         # Minimal agent installation
