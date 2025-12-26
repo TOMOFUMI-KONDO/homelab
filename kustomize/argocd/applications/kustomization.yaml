@@ -29,3 +29,4 @@ resources:
   - victoria-metrics-config.yaml
   - kagent-crds.yaml
   - kagent-core.yaml
+  - kagent-config.yaml
