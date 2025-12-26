@@ -50,6 +50,10 @@ spec:
         #     --from-literal=OPENAI_API_KEY=<your-api-key>
         providers:
           default: openAI
+
+        ui:
+          service:
+            type: LoadBalancer
   destination:
     server: https://kubernetes.default.svc
     namespace: kagent
