@@ -37,12 +37,20 @@ spec:
           cilium-debug-agent:
             enabled: false
 
-        # Disable optional MCP tools
+        # MCP tools configuration
         tools:
           grafana-mcp:
-            enabled: false
+            enabled: true
           querydoc:
             enabled: false
+
+        # Grafana MCP configuration
+        grafana-mcp:
+          grafana:
+            url: "http://grafana.grafana:3000/api"
+            # TODO: API key should be referenced from a Kubernetes Secret, but
+            # Secret reference feature is not supported yet in kagent helm chart as of 0.7.7
+            apiKey: "glsa_4TDm134hVSIOONdstnYOekciWZplP5i2_4c4bdce5"
 
         # LLM Provider configuration
         # Create secret before deploying:
