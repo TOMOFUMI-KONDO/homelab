@@ -14,7 +14,6 @@ spec:
       releaseName: kagent
       values: |
         # Minimal agent installation
-        # Only enable k8s-agent for basic Kubernetes operations
         agents:
           k8s-agent:
             enabled: true
@@ -23,9 +22,9 @@ spec:
           istio-agent:
             enabled: false
           promql-agent:
-            enabled: false
+            enabled: true
           observability-agent:
-            enabled: false
+            enabled: true
           argo-rollouts-agent:
             enabled: false
           helm-agent:
