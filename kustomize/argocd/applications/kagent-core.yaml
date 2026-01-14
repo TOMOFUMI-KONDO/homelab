@@ -49,7 +49,7 @@ spec:
             url: "http://grafana.grafana:3000"
             # TODO: API key should be referenced from a Kubernetes Secret, but
             # Secret reference feature is not supported yet in kagent helm chart as of 0.7.7
-            apiKey: "glsa_4TDm134hVSIOONdstnYOekciWZplP5i2_4c4bdce5"
+            serviceAccountToken: "glsa_4TDm134hVSIOONdstnYOekciWZplP5i2_4c4bdce5"
 
         # LLM Provider configuration
         # Create secret before deploying:
