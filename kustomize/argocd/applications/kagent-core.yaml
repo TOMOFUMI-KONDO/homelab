@@ -26,7 +26,7 @@ spec:
           observability-agent:
             enabled: true
           argo-rollouts-agent:
-            enabled: false
+            enabled: true
           helm-agent:
             enabled: true
           cilium-policy-agent:
