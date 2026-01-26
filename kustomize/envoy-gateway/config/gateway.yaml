@@ -3,7 +3,7 @@ kind: Gateway
 metadata:
   name: envoy-http
   annotations:
-    cert-manager.io/cluster-issuer: selfsigned
+    cert-manager.io/cluster-issuer: letsencrypt-cloudflare
 spec:
   gatewayClassName: envoy
   listeners:
