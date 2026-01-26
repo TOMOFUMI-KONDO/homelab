@@ -11,6 +11,7 @@ resources:
   - argocd-core.yaml
   - argocd-config.yaml
   - cert-manager-core.yaml
+  - cert-manager-config.yaml
   - envoy-gateway-core.yaml
   - envoy-gateway-config.yaml
   - grafana.yml
