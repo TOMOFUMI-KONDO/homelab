@@ -3,3 +3,6 @@ kind: Kustomization
 
 resources:
   - https://github.com/cert-manager/cert-manager/releases/download/v1.18.2/cert-manager.yaml
+
+patches:
+  - path: patch-enable-gateway-api.yaml
