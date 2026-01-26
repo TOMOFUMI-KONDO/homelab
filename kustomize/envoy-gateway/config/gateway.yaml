@@ -4,6 +4,7 @@ metadata:
   name: envoy-http
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-cloudflare
+    cert-manager.io/common-name: "*.home.tomokon.net"
 spec:
   gatewayClassName: envoy
   listeners:
