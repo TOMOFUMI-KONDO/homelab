@@ -1,5 +1,5 @@
 - name: Init cluster
-  when: ansible_hostname == groups['masters'][0]
+  when: ansible_hostname == groups['control_plane'][0]
   block:
     - name: Kubeadm init
       ansible.builtin.command:

@@ -1,5 +1,5 @@
 - name: Configure node labels and taints
-  delegate_to: "{{ groups['masters'][0] }}"
+  delegate_to: "{{ groups['control_plane'][0] }}"
   block:
     - name: Apply node role label
       ansible.builtin.command:

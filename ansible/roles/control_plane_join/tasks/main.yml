@@ -1,5 +1,5 @@
 - name: Generate control plane join command
-  delegate_to: "{{ groups['masters'][0] }}"
+  delegate_to: "{{ groups['control_plane'][0] }}"
   run_once: true
   no_log: true
   block:
@@ -21,12 +21,12 @@
       register: kubeadm_join_command
 
 - name: Join additional control plane nodes
-  when: "'masters' in group_names and ansible_hostname != groups['masters'][0]"
+  when: "'control_plane' in group_names and ansible_hostname != groups['control_plane'][0]"
   block:
     - name: Join the node to the Kubernetes cluster as control plane
       ansible.builtin.command:
         cmd: >
-          {{ hostvars[groups['masters'][0]].kubeadm_join_command.stdout }} --control-plane
+          {{ hostvars[groups['control_plane'][0]].kubeadm_join_command.stdout }} --control-plane
         creates: /etc/kubernetes/admin.conf
       register: join_result
       failed_when: join_result.rc != 0

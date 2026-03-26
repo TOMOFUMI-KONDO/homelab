@@ -1,17 +1,17 @@
 all:
   children:
-    masters:
+    control_plane:
       hosts:
-        home-k8s-master01:
+        home-k8s-cp01:
           ansible_host: 192.168.1.101
           ansible_user: ubuntu
-        home-k8s-master02:
+        home-k8s-cp02:
           ansible_host: 192.168.1.102
           ansible_user: ubuntu
-        home-k8s-master03:
+        home-k8s-cp03:
           ansible_host: 192.168.1.103
           ansible_user: ubuntu
-    workers:
+    worker:
       hosts:
         home-k8s-worker01:
           ansible_host: 192.168.1.111
@@ -22,20 +22,9 @@ all:
         home-k8s-worker03:
           ansible_host: 192.168.1.113
           ansible_user: ubuntu
-    ceph:
+    hypervisor:
       hosts:
-        home-k8s-ceph01:
-          ansible_host: 192.168.1.131
-          ansible_user: ubuntu
-        home-k8s-ceph02:
-          ansible_host: 192.168.1.132
-          ansible_user: ubuntu
-        home-k8s-ceph03:
-          ansible_host: 192.168.1.133
-          ansible_user: ubuntu
-    compute_nodes:
-      hosts:
-        home-cn01:
+        home-hv01:
           ansible_host: 192.168.1.21
-        home-cn03:
+        home-hv03:
           ansible_host: 192.168.1.23
