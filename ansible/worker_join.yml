@@ -6,6 +6,7 @@
     - role: common
 
     - role: ceph_setup
+      when: "'worker' in group_names"
       tags:
         - ceph
 

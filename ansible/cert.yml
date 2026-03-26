@@ -1,8 +1,0 @@
-- hosts: control_plane[0]
-  become: true
-  roles:
-    - role: common
-
-    - role: cert
-      tags:
-        - cert
