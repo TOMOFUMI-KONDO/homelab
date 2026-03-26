@@ -6,7 +6,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
-    targetRevision: kagent
+    targetRevision: main
     path: kustomize/kagent/config
   destination:
     server: https://kubernetes.default.svc
