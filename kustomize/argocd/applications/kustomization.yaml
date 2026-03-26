@@ -8,6 +8,8 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
+  - argocd-applications.yaml
+
   - argocd-core.yaml
   - argocd-config.yaml
   - cert-manager-core.yaml
