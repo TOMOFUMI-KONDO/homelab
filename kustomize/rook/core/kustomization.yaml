@@ -11,6 +11,3 @@ resources:
 
   - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/cluster.yaml
   - https://github.com/rook/rook/raw/refs/heads/release-1.18/deploy/examples/toolbox.yaml
-
-patches:
-  - path: patch-toolbox.yaml
