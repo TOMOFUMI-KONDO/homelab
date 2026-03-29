@@ -11,6 +11,8 @@ spec:
   destination:
     server: https://kubernetes.default.svc
   syncPolicy:
+    # ServerSideApply is intentionally not used here because it converts
+    # empty objects (e.g. cephfs: {}) to null, which fails CRD validation.
     syncOptions:
       - CreateNamespace=true
     automated:
