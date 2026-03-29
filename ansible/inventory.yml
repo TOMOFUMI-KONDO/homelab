@@ -4,24 +4,22 @@ all:
       hosts:
         home-k8s-cp01:
           ansible_host: 192.168.1.101
-          ansible_user: ubuntu
         home-k8s-cp02:
           ansible_host: 192.168.1.102
-          ansible_user: ubuntu
         home-k8s-cp03:
           ansible_host: 192.168.1.103
-          ansible_user: ubuntu
     worker:
       hosts:
         home-k8s-worker01:
           ansible_host: 192.168.1.111
-          ansible_user: ubuntu
         home-k8s-worker02:
           ansible_host: 192.168.1.112
-          ansible_user: ubuntu
         home-k8s-worker03:
           ansible_host: 192.168.1.113
-          ansible_user: ubuntu
+        home-k8s-worker04:
+          ansible_host: 192.168.1.114
+        home-k8s-worker05:
+          ansible_host: 192.168.1.115
     hypervisor:
       hosts:
         home-hv01:

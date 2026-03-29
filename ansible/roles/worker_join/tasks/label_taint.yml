@@ -1,19 +1,16 @@
+# TODO: Execute command when change needs
 - name: Configure node labels and taints
   delegate_to: "{{ groups['control_plane'][0] }}"
   block:
     - name: Apply node role label
+      when: hostvars[inventory_hostname].node_role is defined
       ansible.builtin.command:
         cmd: "kubectl label node {{ inventory_hostname }} {{ hostvars[inventory_hostname].node_role.label }}={{ hostvars[inventory_hostname].node_role.value }}"
-      when:
-        - hostvars[inventory_hostname].node_role is defined
-      changed_when: false
 
     - name: Apply node taints
+      when: hostvars[inventory_hostname].node_taints is defined
       ansible.builtin.command:
         cmd: "kubectl taint node {{ inventory_hostname }} {{ taint.key }}={{ taint.value }}:{{ taint.effect }} --overwrite"
       loop: "{{ hostvars[inventory_hostname].node_taints }}"
       loop_control:
         loop_var: taint
-      when:
-        - hostvars[inventory_hostname].node_taints is defined
-      changed_when: false
