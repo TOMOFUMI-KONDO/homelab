@@ -9,7 +9,7 @@ spec:
   source:
     chart: kagent
     repoURL: ghcr.io/kagent-dev/kagent/helm
-    targetRevision: 0.7.8
+    targetRevision: 0.8.3
     helm:
       releaseName: kagent
       values: |
@@ -47,9 +47,7 @@ spec:
         grafana-mcp:
           grafana:
             url: "http://grafana.grafana:3000"
-            # TODO: API key should be referenced from a Kubernetes Secret, but
-            # Secret reference feature is not supported yet in kagent helm chart as of 0.7.7
-            serviceAccountToken: "glsa_4TDm134hVSIOONdstnYOekciWZplP5i2_4c4bdce5"
+            secretRef: "grafana-mcp"
 
         # LLM Provider configuration
         # Create secret before deploying:
