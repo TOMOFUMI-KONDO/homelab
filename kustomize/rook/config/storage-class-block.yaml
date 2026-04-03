@@ -2,6 +2,8 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: rook-ceph-block
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
   labels:
     app.kubernetes.io/name: rook-ceph-block
 # Change "rook-ceph" provisioner prefix to match the operator namespace if needed
@@ -38,7 +40,7 @@ parameters:
   # correspond to Ceph's OR'd bitfield value of "63". Here we use
   # a symbolic, comma-separated format:
   # For 5.4 or later kernels:
-  #imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
+  # imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
   # For 5.3 or earlier kernels:
   imageFeatures: layering
 
