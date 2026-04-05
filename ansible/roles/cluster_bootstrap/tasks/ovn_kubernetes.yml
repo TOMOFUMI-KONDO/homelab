@@ -26,3 +26,25 @@
         image:
           repository: ghcr.io/ovn-kubernetes/ovn-kubernetes/ovn-kube-ubuntu
           tag: "{{ ovn_kubernetes.image_version }}"
+
+# Upstream Helm chart is missing patch/update verbs for endpoints in the
+# ovnkube-db-ep Role. Without this, sb-ovsdb crashes when the ovnkube-db pod
+# is rescheduled to a different node and tries to update the ovnkube-db endpoint.
+# See: https://github.com/ovn-kubernetes/ovn-kubernetes/issues/4857
+- name: Fix ovnkube-db-ep Role to allow endpoints patch/update
+  kubernetes.core.k8s:
+    state: patched
+    kind: Role
+    name: ovnkube-db-ep
+    namespace: "{{ ovn_kubernetes.namespace }}"
+    definition:
+      rules:
+        - apiGroups: [""]
+          resources: [endpoints]
+          verbs: [get, create, patch, update]
+        - apiGroups: [""]
+          resources: [pods]
+          verbs: [get, list]
+        - apiGroups: [apps]
+          resources: [statefulsets]
+          verbs: [get]
