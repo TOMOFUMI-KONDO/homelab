@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: cert-manager-scrape
+  labels:
+    app.kubernetes.io/name: cert-manager-scrape
+spec:
+  endpoints:
+    - port: tcp-prometheus-servicemonitor
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+      app.kubernetes.io/component: controller

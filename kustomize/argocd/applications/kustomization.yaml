@@ -14,6 +14,7 @@ resources:
   - argocd-config.yaml
   - cert-manager-core.yaml
   - cert-manager-config.yaml
+  - cert-manager-scrape.yaml
   - envoy-gateway-core.yaml
   - envoy-gateway-config.yaml
   - grafana.yml
@@ -21,6 +22,7 @@ resources:
   - kubevirt-core.yaml
   - metallb-core.yaml
   - metallb-config.yaml
+  - coredns-scrape.yaml
   - node-exporter-scrape.yaml
   - node-exporter.yaml
   - os-image-repo.yaml
