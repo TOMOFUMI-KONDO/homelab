@@ -45,6 +45,8 @@ spec:
 
         # Grafana MCP configuration
         grafana-mcp:
+          args:
+            - "--metrics"
           grafana:
             url: "http://grafana.grafana:3000"
             secretRef: "grafana-mcp"
