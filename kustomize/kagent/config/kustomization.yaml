@@ -11,3 +11,4 @@ labels:
 resources:
   - namespace.yaml
   - http-route.yaml
+  - vm-service-scrape.yaml
