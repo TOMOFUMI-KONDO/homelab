@@ -2189,7 +2189,7 @@
       ]
     },
     "timezone": "browser",
-    "title": "kube-state-metrics-v2",
+    "title": "kube-state-metrics",
     "weekStart": ""
   }
 }
