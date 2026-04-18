@@ -7,7 +7,7 @@
       "grafana.app/saved-from-ui": "Grafana v12.4.2 (ebade4c739)"
     },
     "labels": {},
-    "name": "qPkgGHg7k",
+    "name": "argocd",
     "namespace": "default"
   },
   "spec": {
@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
@@ -59,7 +59,7 @@
             "showLineNumbers": false,
             "showMiniMap": false
           },
-          "content": "![argoimage](https://avatars1.githubusercontent.com/u/30269780?s=110\u0026v=4)",
+          "content": "![argoimage](https://avatars1.githubusercontent.com/u/30269780?s=110&v=4)",
           "mode": "markdown"
         },
         "pluginVersion": "12.4.2",

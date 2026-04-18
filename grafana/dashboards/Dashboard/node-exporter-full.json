@@ -7,7 +7,7 @@
       "grafana.app/saved-from-ui": "Grafana v12.4.2 (ebade4c739)"
     },
     "labels": {},
-    "name": "rYdddlPWk",
+    "name": "node-exporter-full",
     "namespace": "default"
   },
   "spec": {
@@ -22,7 +22,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "target": {
             "limit": 100,
             "matchAny": false,
@@ -502,7 +502,7 @@
           {
             "editorMode": "code",
             "exemplar": false,
-            "expr": "(node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} \u003e bool 0) * ((node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapFree_bytes{instance=\"$node\",job=\"$job\"}) / (node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"})) * 100",
+            "expr": "(node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} > bool 0) * ((node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapFree_bytes{instance=\"$node\",job=\"$job\"}) / (node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"})) * 100",
             "instant": true,
             "range": false,
             "refId": "A",
@@ -1964,7 +1964,7 @@
               },
               {
                 "editorMode": "code",
-                "expr": "sum by(instance) (rate(node_cpu_guest_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])) / on(instance) group_left sum by (instance)((rate(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]))) \u003e 0",
+                "expr": "sum by(instance) (rate(node_cpu_guest_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])) / on(instance) group_left sum by (instance)((rate(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]))) > 0",
                 "format": "time_series",
                 "legendFormat": "Guest CPU usage",
                 "range": true,
@@ -2665,7 +2665,7 @@
             "targets": [
               {
                 "editorMode": "code",
-                "expr": "(node_network_speed_bytes{instance=\"$node\",job=\"$job\"} \u003e bool 0) * (rate(node_network_receive_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / ignoring(speed) node_network_speed_bytes{instance=\"$node\",job=\"$job\", speed!=\"-1\"})",
+                "expr": "(node_network_speed_bytes{instance=\"$node\",job=\"$job\"} > bool 0) * (rate(node_network_receive_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / ignoring(speed) node_network_speed_bytes{instance=\"$node\",job=\"$job\", speed!=\"-1\"})",
                 "format": "time_series",
                 "legendFormat": "{{device}} - Rx in",
                 "range": true,
@@ -2674,7 +2674,7 @@
               },
               {
                 "editorMode": "code",
-                "expr": "(node_network_speed_bytes{instance=\"$node\",job=\"$job\"} \u003e bool 0) * (rate(node_network_transmit_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / ignoring(speed) node_network_speed_bytes{instance=\"$node\",job=\"$job\", speed!=\"-1\"})",
+                "expr": "(node_network_speed_bytes{instance=\"$node\",job=\"$job\"} > bool 0) * (rate(node_network_transmit_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / ignoring(speed) node_network_speed_bytes{instance=\"$node\",job=\"$job\", speed!=\"-1\"})",
                 "format": "time_series",
                 "legendFormat": "{{device}} - Tx out",
                 "range": true,
@@ -4144,7 +4144,7 @@
                 "editorMode": "code",
                 "expr": "node_memory_Inactive_anon_bytes{instance=\"$node\",job=\"$job\"}",
                 "format": "time_series",
-                "legendFormat": "Inactive_anon – Anonymous memory on inactive LRU (incl. tmpfs \u0026 swap cache)",
+                "legendFormat": "Inactive_anon – Anonymous memory on inactive LRU (incl. tmpfs & swap cache)",
                 "range": true,
                 "refId": "B",
                 "step": 240
@@ -4162,7 +4162,7 @@
                 "editorMode": "code",
                 "expr": "node_memory_Active_anon_bytes{instance=\"$node\",job=\"$job\"}",
                 "format": "time_series",
-                "legendFormat": "Active_anon – Anonymous memory on active LRU (incl. tmpfs \u0026 swap cache)",
+                "legendFormat": "Active_anon – Anonymous memory on active LRU (incl. tmpfs & swap cache)",
                 "range": true,
                 "refId": "D",
                 "step": 240
@@ -6946,7 +6946,7 @@
               },
               {
                 "editorMode": "code",
-                "expr": "((rate(node_schedstat_running_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) + rate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])) \u003e bool 0) * (rate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / (rate(node_schedstat_running_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) + rate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])))",
+                "expr": "((rate(node_schedstat_running_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) + rate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])) > bool 0) * (rate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / (rate(node_schedstat_running_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) + rate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])))",
                 "format": "time_series",
                 "interval": "",
                 "legendFormat": "CPU {{cpu}}",
@@ -8307,7 +8307,7 @@
             "targets": [
               {
                 "editorMode": "code",
-                "expr": "(node_cooling_device_max_state{instance=\"$node\",job=\"$job\"} \u003e bool 0) * (100 * node_cooling_device_cur_state{instance=\"$node\",job=\"$job\"} / node_cooling_device_max_state{instance=\"$node\",job=\"$job\"})",
+                "expr": "(node_cooling_device_max_state{instance=\"$node\",job=\"$job\"} > bool 0) * (100 * node_cooling_device_cur_state{instance=\"$node\",job=\"$job\"} / node_cooling_device_max_state{instance=\"$node\",job=\"$job\"})",
                 "format": "time_series",
                 "interval": "",
                 "legendFormat": "{{name}} - {{type}}",
@@ -9452,7 +9452,7 @@
             "targets": [
               {
                 "editorMode": "code",
-                "expr": "(rate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) \u003e bool 0) * (rate(node_disk_read_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / rate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]))",
+                "expr": "(rate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) > bool 0) * (rate(node_disk_read_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / rate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]))",
                 "interval": "",
                 "legendFormat": "{{device}} - Read",
                 "range": true,
@@ -9461,7 +9461,7 @@
               },
               {
                 "editorMode": "code",
-                "expr": "(rate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) \u003e bool 0) * (rate(node_disk_write_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / rate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]))",
+                "expr": "(rate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) > bool 0) * (rate(node_disk_write_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / rate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]))",
                 "interval": "",
                 "legendFormat": "{{device}} - Write",
                 "range": true,
@@ -12981,7 +12981,7 @@
             "targets": [
               {
                 "editorMode": "code",
-                "expr": "(node_sockstat_TCP_inuse{instance=\"$node\",job=\"$job\"} \u003e bool 0) * (node_sockstat_TCP_mem_bytes{instance=\"$node\",job=\"$job\"} / node_sockstat_TCP_inuse{instance=\"$node\",job=\"$job\"})",
+                "expr": "(node_sockstat_TCP_inuse{instance=\"$node\",job=\"$job\"} > bool 0) * (node_sockstat_TCP_mem_bytes{instance=\"$node\",job=\"$job\"} / node_sockstat_TCP_inuse{instance=\"$node\",job=\"$job\"})",
                 "format": "time_series",
                 "interval": "",
                 "legendFormat": "TCP",
@@ -12991,7 +12991,7 @@
               },
               {
                 "editorMode": "code",
-                "expr": "(node_sockstat_UDP_inuse{instance=\"$node\",job=\"$job\"} \u003e bool 0) * (node_sockstat_UDP_mem_bytes{instance=\"$node\",job=\"$job\"} / node_sockstat_UDP_inuse{instance=\"$node\",job=\"$job\"})",
+                "expr": "(node_sockstat_UDP_inuse{instance=\"$node\",job=\"$job\"} > bool 0) * (node_sockstat_UDP_mem_bytes{instance=\"$node\",job=\"$job\"} / node_sockstat_UDP_inuse{instance=\"$node\",job=\"$job\"})",
                 "format": "time_series",
                 "interval": "",
                 "legendFormat": "UDP",

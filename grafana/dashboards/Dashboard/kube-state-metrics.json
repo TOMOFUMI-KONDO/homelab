@@ -7,7 +7,7 @@
       "grafana.app/saved-from-ui": "Grafana v12.4.2 (ebade4c739)"
     },
     "labels": {},
-    "name": "garysdevil-kube-state-metrics-v2",
+    "name": "kube-state-metrics",
     "namespace": "default"
   },
   "spec": {
@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
@@ -1240,7 +1240,7 @@
                 "datasource": {
                   "uid": "$datasource"
                 },
-                "expr": "changes(kube_pod_container_status_restarts_total{namespace=~\"$namespace\",cluster=~\"$cluster\"}[30m])\u003e1",
+                "expr": "changes(kube_pod_container_status_restarts_total{namespace=~\"$namespace\",cluster=~\"$cluster\"}[30m])>1",
                 "format": "time_series",
                 "instant": true,
                 "interval": "",
@@ -1898,7 +1898,7 @@
                 "datasource": {
                   "uid": "$datasource"
                 },
-                "expr": "(time()-kube_job_status_completion_time{namespace=~\"$namespace\",cluster=~\"$cluster\"})/60/60/24\u003e1",
+                "expr": "(time()-kube_job_status_completion_time{namespace=~\"$namespace\",cluster=~\"$cluster\"})/60/60/24>1",
                 "format": "time_series",
                 "instant": true,
                 "interval": "",
@@ -1934,7 +1934,7 @@
                 "datasource": {
                   "uid": "$datasource"
                 },
-                "expr": "kube_job_status_failed{namespace=~\"$namespace\",cluster=~\"$cluster\"}\u003e1",
+                "expr": "kube_job_status_failed{namespace=~\"$namespace\",cluster=~\"$cluster\"}>1",
                 "format": "time_series",
                 "instant": true,
                 "interval": "",

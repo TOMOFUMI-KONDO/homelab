@@ -7,7 +7,7 @@
       "grafana.app/saved-from-ui": "Grafana v12.4.2 (ebade4c739)"
     },
     "labels": {},
-    "name": "adsnl97",
+    "name": "k8s",
     "namespace": "default"
   },
   "spec": {
@@ -23,7 +23,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "target": {
             "limit": 100,
             "matchAny": false,
@@ -383,7 +383,7 @@
               "type": "prometheus",
               "uid": "dfi63mlj30vswa"
             },
-            "expr": "count(kube_pod_info{origin_prometheus=~\"$origin_prometheus\",created_by_kind!~\"\u003cnone\u003e|Job\",node=~\"^$Node$\"})",
+            "expr": "count(kube_pod_info{origin_prometheus=~\"$origin_prometheus\",created_by_kind!~\"<none>|Job\",node=~\"^$Node$\"})",
             "instant": true,
             "interval": "",
             "legendFormat": "Pod Number of nodes",
@@ -1801,7 +1801,7 @@
             },
             "editorMode": "code",
             "exemplar": true,
-            "expr": "count(kube_pod_info{origin_prometheus=~\"$origin_prometheus\",created_by_kind!~\"\u003cnone\u003e|Job\",node=~\"^$Node$\"})",
+            "expr": "count(kube_pod_info{origin_prometheus=~\"$origin_prometheus\",created_by_kind!~\"<none>|Job\",node=~\"^$Node$\"})",
             "instant": false,
             "interval": "",
             "legendFormat": "Pod Number",
@@ -2546,7 +2546,7 @@
               "uid": "dfi63mlj30vswa"
             },
             "exemplar": false,
-            "expr": "count(kube_pod_info{origin_prometheus=~\"$origin_prometheus\",created_by_kind!~\"\u003cnone\u003e|Job\",node=~\"^$Node$\"}) by (node)",
+            "expr": "count(kube_pod_info{origin_prometheus=~\"$origin_prometheus\",created_by_kind!~\"<none>|Job\",node=~\"^$Node$\"}) by (node)",
             "format": "table",
             "instant": true,
             "interval": "",
@@ -3311,7 +3311,7 @@
             },
             "editorMode": "code",
             "exemplar": true,
-            "expr": "sum(irate(container_cpu_usage_seconds_total{origin_prometheus=~\"$origin_prometheus\",container !=\"\",container!=\"POD\"}[2m])) by (namespace)\u003e0.5",
+            "expr": "sum(irate(container_cpu_usage_seconds_total{origin_prometheus=~\"$origin_prometheus\",container !=\"\",container!=\"POD\"}[2m])) by (namespace)>0.5",
             "instant": false,
             "interval": "",
             "intervalFactor": 1,
@@ -3321,7 +3321,7 @@
             "step": 10
           }
         ],
-        "title": "Namespaces CPU Usage kernel(\u003e0.5)",
+        "title": "Namespaces CPU Usage kernel(>0.5)",
         "type": "timeseries"
       },
       {
@@ -3422,7 +3422,7 @@
             },
             "editorMode": "code",
             "exemplar": true,
-            "expr": "sum (container_memory_working_set_bytes{origin_prometheus=~\"$origin_prometheus\",container !=\"\",container!=\"POD\"}) by (namespace) \u003e 1*1024*1024*1024",
+            "expr": "sum (container_memory_working_set_bytes{origin_prometheus=~\"$origin_prometheus\",container !=\"\",container!=\"POD\"}) by (namespace) > 1*1024*1024*1024",
             "interval": "",
             "intervalFactor": 1,
             "legendFormat": "{{namespace} {{ pod }}",
@@ -3432,7 +3432,7 @@
             "step": 10
           }
         ],
-        "title": "Namespaces WSS Memory Usage (\u003e1G)",
+        "title": "Namespaces WSS Memory Usage (>1G)",
         "type": "timeseries"
       },
       {
@@ -6083,7 +6083,7 @@
                 "hide": true,
                 "interval": "",
                 "intervalFactor": 1,
-                "legendFormat": "-\u003e {{ pod }}",
+                "legendFormat": "-> {{ pod }}",
                 "metric": "network",
                 "refId": "C",
                 "step": 10
@@ -6097,7 +6097,7 @@
                 "hide": true,
                 "interval": "",
                 "intervalFactor": 1,
-                "legendFormat": "\u003c- {{ pod }}",
+                "legendFormat": "<- {{ pod }}",
                 "metric": "network",
                 "refId": "D",
                 "step": 10

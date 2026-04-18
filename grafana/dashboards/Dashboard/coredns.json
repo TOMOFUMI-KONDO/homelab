@@ -7,7 +7,7 @@
       "grafana.app/saved-from-ui": "Grafana v12.4.2 (ebade4c739)"
     },
     "labels": {},
-    "name": "wY4blRMGz",
+    "name": "coredns",
     "namespace": "default"
   },
   "spec": {
@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
