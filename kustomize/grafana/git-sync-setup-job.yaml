@@ -54,9 +54,12 @@ spec:
               mkdir -p /tmp/config
               cp /config/repository.yaml /tmp/config/
 
+              GITHUB_PRIVATE_KEY_B64=$(echo -n "${GITHUB_PRIVATE_KEY}" | base64 | tr -d '\n')
+              export GITHUB_PRIVATE_KEY_B64
+
               yq ".spec.github.appID = \"${GITHUB_APP_ID}\"
                 | .spec.github.installationID = \"${GITHUB_INSTALLATION_ID}\"
-                | .secure.privateKey.create = strenv(GITHUB_PRIVATE_KEY)" \
+                | .secure.privateKey.create = strenv(GITHUB_PRIVATE_KEY_B64)" \
                 /config/connection.yaml > /tmp/config/connection.yaml
 
               grafanactl resources push --path /tmp/config
