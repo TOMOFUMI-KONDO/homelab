@@ -40,7 +40,7 @@ spec:
                   key: github-private-key
           command:
             - sh
-            - -euc
+            - -euxc
             - |
               apk add --no-cache yq
 
@@ -49,6 +49,19 @@ spec:
 
               until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
 
+              mkdir -p ~/.config/grafanactl
+              cat > ~/.config/grafanactl/config.yaml <<CFGEOF
+              contexts:
+                default:
+                  grafana:
+                    url: "${GRAFANA_SERVER}"
+                    auth:
+                      basic:
+                        username: "${GRAFANA_USER}"
+                        password: "${GRAFANA_PASSWORD}"
+              current-context: default
+              CFGEOF
+
               mkdir -p /tmp/config
               cp /config/repository.yaml /tmp/config/
 
@@ -56,6 +69,11 @@ spec:
                 | .spec.github.installationID = \"${GITHUB_INSTALLATION_ID}\"
                 | .secure.privateKey.create = strenv(GITHUB_PRIVATE_KEY)" \
                 /config/connection.yaml > /tmp/config/connection.yaml
+
+              echo "=== connection.yaml ==="
+              cat /tmp/config/connection.yaml
+              echo "=== repository.yaml ==="
+              cat /tmp/config/repository.yaml
 
               grafanactl resources push --path /tmp/config
           volumeMounts:
