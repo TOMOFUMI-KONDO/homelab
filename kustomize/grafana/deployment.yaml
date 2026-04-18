@@ -13,6 +13,12 @@ spec:
         - name: grafana
           image: grafana/grafana:latest
           imagePullPolicy: IfNotPresent
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-git-sync-secret
+                  key: admin-password
           ports:
             - containerPort: 3000
               name: http-grafana
@@ -42,7 +48,14 @@ spec:
           volumeMounts:
             - mountPath: /var/lib/grafana
               name: grafana-pv
+            - mountPath: /etc/grafana/grafana.ini
+              name: grafana-ini
+              subPath: grafana.ini
+              readOnly: true
       volumes:
         - name: grafana-pv
           persistentVolumeClaim:
             claimName: grafana-pvc
+        - name: grafana-ini
+          configMap:
+            name: grafana-ini

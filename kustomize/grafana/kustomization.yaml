@@ -11,9 +11,18 @@ labels:
       app.kubernetes.io/managed-by: kustomize
     includeSelectors: true
 
+configMapGenerator:
+  - name: grafana-ini
+    files:
+      - grafana.ini
+    options:
+      disableNameSuffixHash: true
+
 resources:
   - namespace.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml
   - http-route.yaml
+  - git-sync-configmap.yaml
+  - git-sync-setup-job.yaml

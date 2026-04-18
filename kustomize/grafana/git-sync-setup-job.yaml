@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grafana-git-sync-setup
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+spec:
+  backoffLimit: 5
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: setup
+          image: alpine:3.21
+          env:
+            - name: GRAFANA_SERVER
+              value: http://grafana.grafana.svc:3000
+            - name: GRAFANA_USER
+              value: admin
+            - name: GRAFANA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-git-sync-secret
+                  key: admin-password
+            - name: GITHUB_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-git-sync-secret
+                  key: github-app-id
+            - name: GITHUB_INSTALLATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-git-sync-secret
+                  key: github-installation-id
+            - name: GITHUB_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-git-sync-secret
+                  key: github-private-key
+          command:
+            - sh
+            - -euc
+            - |
+              apk add --no-cache yq
+
+              ARCH=$(uname -m | sed 's/x86_64/amd64/' | sed 's/aarch64/arm64/')
+              wget -qO- "https://github.com/grafana/grafanactl/releases/latest/download/grafanactl_linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
+
+              until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
+
+              mkdir -p /tmp/config
+              cp /config/repository.yaml /tmp/config/
+
+              yq ".spec.github.appID = \"${GITHUB_APP_ID}\"
+                | .spec.github.installationID = \"${GITHUB_INSTALLATION_ID}\"
+                | .secure.privateKey.create = strenv(GITHUB_PRIVATE_KEY)" \
+                /config/connection.yaml > /tmp/config/connection.yaml
+
+              grafanactl resources push --path /tmp/config
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: grafana-git-sync
