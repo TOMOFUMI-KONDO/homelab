@@ -14,8 +14,10 @@ spec:
         - name: setup
           image: alpine:3.21
           env:
-            - name: GRAFANA_URL
+            - name: GRAFANA_SERVER
               value: http://grafana.grafana.svc:3000
+            - name: GRAFANA_ORG_ID
+              value: "1"
             - name: GRAFANA_USER
               value: admin
             - name: GRAFANA_PASSWORD
@@ -47,7 +49,7 @@ spec:
               ARCH=$(uname -m | sed 's/aarch64/arm64/')
               wget -qO- "https://github.com/grafana/grafanactl/releases/download/v0.1.9/grafanactl_Linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
 
-              until wget -qO /dev/null "${GRAFANA_URL}/api/health"; do sleep 5; done
+              until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
 
               mkdir -p /tmp/config
               cp /config/repository.yaml /tmp/config/
