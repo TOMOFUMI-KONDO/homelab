@@ -14,7 +14,7 @@ spec:
         - name: setup
           image: alpine:3.21
           env:
-            - name: GRAFANA_SERVER
+            - name: GRAFANA_URL
               value: http://grafana.grafana.svc:3000
             - name: GRAFANA_USER
               value: admin
@@ -47,20 +47,7 @@ spec:
               ARCH=$(uname -m | sed 's/aarch64/arm64/')
               wget -qO- "https://github.com/grafana/grafanactl/releases/download/v0.1.9/grafanactl_Linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
 
-              until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
-
-              mkdir -p ~/.config/grafanactl
-              cat > ~/.config/grafanactl/config.yaml <<CFGEOF
-              contexts:
-                default:
-                  grafana:
-                    url: "${GRAFANA_SERVER}"
-                    auth:
-                      basic:
-                        username: "${GRAFANA_USER}"
-                        password: "${GRAFANA_PASSWORD}"
-              current-context: default
-              CFGEOF
+              until wget -qO /dev/null "${GRAFANA_URL}/api/health"; do sleep 5; done
 
               mkdir -p /tmp/config
               cp /config/repository.yaml /tmp/config/
@@ -69,11 +56,6 @@ spec:
                 | .spec.github.installationID = \"${GITHUB_INSTALLATION_ID}\"
                 | .secure.privateKey.create = strenv(GITHUB_PRIVATE_KEY)" \
                 /config/connection.yaml > /tmp/config/connection.yaml
-
-              echo "=== connection.yaml ==="
-              cat /tmp/config/connection.yaml
-              echo "=== repository.yaml ==="
-              cat /tmp/config/repository.yaml
 
               grafanactl resources push --path /tmp/config
           volumeMounts:
