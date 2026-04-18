@@ -91,9 +91,7 @@
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
                 "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
+                  "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
                 },
@@ -207,10 +205,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "mean",
-                    "max"
-                  ],
+                  "calcs": ["mean", "max"],
                   "displayMode": "table",
                   "placement": "bottom",
                   "showLegend": true
@@ -699,10 +694,7 @@
                       {
                         "id": "custom.lineStyle",
                         "value": {
-                          "dash": [
-                            10,
-                            10
-                          ],
+                          "dash": [10, 10],
                           "fill": "dash"
                         }
                       },
@@ -804,9 +796,7 @@
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
                 "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
+                  "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
                 },
@@ -880,9 +870,7 @@
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
                 "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
+                  "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
                 },
@@ -966,9 +954,7 @@
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
                 "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
+                  "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
                 },
@@ -1082,10 +1068,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "mean",
-                    "max"
-                  ],
+                  "calcs": ["mean", "max"],
                   "displayMode": "table",
                   "placement": "bottom",
                   "showLegend": true
@@ -1202,10 +1185,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "mean",
-                    "max"
-                  ],
+                  "calcs": ["mean", "max"],
                   "displayMode": "table",
                   "placement": "bottom",
                   "showLegend": true
@@ -1322,10 +1302,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "mean",
-                    "max"
-                  ],
+                  "calcs": ["mean", "max"],
                   "displayMode": "table",
                   "placement": "bottom",
                   "showLegend": true
@@ -1480,10 +1457,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "mean",
-                    "max"
-                  ],
+                  "calcs": ["mean", "max"],
                   "displayMode": "table",
                   "placement": "bottom",
                   "showLegend": true
@@ -1619,10 +1593,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "mean",
-                    "max"
-                  ],
+                  "calcs": ["mean", "max"],
                   "displayMode": "table",
                   "placement": "bottom",
                   "showLegend": true
@@ -1914,10 +1885,7 @@
     ],
     "liveNow": false,
     "preload": false,
-    "tags": [
-      "mcp",
-      "grafana-mcp"
-    ],
+    "tags": ["mcp", "grafana-mcp"],
     "timeSettings": {
       "autoRefresh": "30s",
       "autoRefreshIntervals": [
