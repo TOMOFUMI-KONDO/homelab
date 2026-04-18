@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-git-sync
+data:
+  connection.yaml: |-
+    apiVersion: provisioning.grafana.app/v0alpha1
+    kind: Connection
+    metadata:
+      name: github
+      namespace: default
+    spec:
+      title: GitHub
+      type: github
+      url: https://github.com
+      github:
+        appID: ""
+        installationID: ""
+    secure:
+      privateKey:
+        create: ""
+  repository.yaml: |-
+    apiVersion: provisioning.grafana.app/v0alpha1
+    kind: Repository
+    metadata:
+      name: kubernetes-bootstrap
+    spec:
+      title: kubernetes-bootstrap
+      type: github
+      github:
+        url: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+        branch: main
+        path: grafana/dashboards/
+      sync:
+        enabled: true
+        intervalSeconds: 60
+        target: folder
+      workflows:
+        - write
+        - branch
+      connection:
+        name: github
