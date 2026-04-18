@@ -42,15 +42,20 @@ spec:
                   key: github-private-key
           command:
             - sh
-            - -euxc
+            - -euc
             - |
+              echo "Installing dependencies..."
               apk add --no-cache yq
 
               ARCH=$(uname -m | sed 's/aarch64/arm64/')
+              echo "Downloading grafanactl v0.1.9 (${ARCH})..."
               wget -qO- "https://github.com/grafana/grafanactl/releases/download/v0.1.9/grafanactl_Linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
 
+              echo "Waiting for Grafana to be ready..."
               until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
+              echo "Grafana is ready."
 
+              echo "Preparing config files..."
               mkdir -p /tmp/config
               cp /config/repository.yaml /tmp/config/
 
@@ -62,7 +67,9 @@ spec:
                 | .secure.privateKey.create = strenv(GITHUB_PRIVATE_KEY_B64)" \
                 /config/connection.yaml > /tmp/config/connection.yaml
 
-              grafanactl resources push --path /tmp/config
+              echo "Pushing resources to Grafana..."
+              grafanactl resources push --stop-on-error -v --path /tmp/config
+              echo "Done."
           volumeMounts:
             - name: config
               mountPath: /config
