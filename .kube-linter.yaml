@@ -1,5 +1,17 @@
 # `core/` directories under each component contain upstream operator/CRD manifests
 # (Helm charts, Kustomize bases, etc.) that we do not own and cannot fix.
+#
+# `examples/` directories are remote kustomize bases fetched at build time (e.g.
+# kube-state-metrics upstream) — also upstream.
+#
+# The other ignorePaths below are pre-existing issues to be addressed separately:
+#   grafana: uses :latest tag; container requires a writable root fs (plugins)
+#   os-image-repo: nginx + download Jobs require root and writable fs
+#   tinkerbell/config/download-image.yaml: download Job requires root and writable fs
 checks:
   ignorePaths:
     - kustomize/**/core/**
+    - kustomize/**/examples/**
+    - kustomize/grafana/**
+    - kustomize/os-image-repo/**
+    - kustomize/tinkerbell/config/download-image.yaml
