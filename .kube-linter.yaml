@@ -1,3 +1,5 @@
+# `core/` directories under each component contain upstream operator/CRD manifests
+# (Helm charts, Kustomize bases, etc.) that we do not own and cannot fix.
 checks:
   ignorePaths:
     - kustomize/**/core/**
