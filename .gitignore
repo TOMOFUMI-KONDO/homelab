@@ -1,2 +1,0 @@
-# Kubernetes Secrets that must be created manually — never commit actual values
-kustomize/**/discord-webhook-secret.yaml
