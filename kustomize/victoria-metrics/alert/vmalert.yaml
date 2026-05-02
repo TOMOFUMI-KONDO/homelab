@@ -17,3 +17,5 @@ spec:
     url: http://vmsingle-vm-single.vm.svc:8429
   remoteRead:
     url: http://vmsingle-vm-single.vm.svc:8429
+  extraArgs:
+    external.url: https://vm-alert.home.tomokon.net
