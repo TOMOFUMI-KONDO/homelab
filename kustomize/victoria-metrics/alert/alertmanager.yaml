@@ -26,3 +26,7 @@ spec:
   replicaCount: 1
   configSecret: alertmanager-global-config
   selectAllByDefault: true
+  # VMAlertmanagerConfig lives in `vm`, but alerts come from many namespaces
+  # (and node-level alerts have no namespace label). Without this flag, the
+  # operator injects a top-level `namespace="vm"` matcher that drops them.
+  disableNamespaceMatcher: true
