@@ -10,6 +10,7 @@ spec:
     path: kustomize/os-image-repo
   destination:
     server: https://kubernetes.default.svc
+    namespace: os-image-repo
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

@@ -1,9 +1,9 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: vm-single
+  name: vm-alert
   labels:
-    app.kubernetes.io/name: vm-single
+    app.kubernetes.io/name: vm-alert
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -11,7 +11,7 @@ spec:
       name: envoy-http
       namespace: gateway-system
   hostnames:
-    - "vm-single.home.tomokon.net"
+    - "vm-alert.home.tomokon.net"
   rules:
     - matches:
         - path:
@@ -20,14 +20,16 @@ spec:
       backendRefs:
         - group: ""
           kind: Service
-          name: vmsingle-vm-single
-          port: 8429
+          name: vmalert-vm-alert
+          port: 8080
           weight: 1
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: vm-agent
+  name: vm-alertmanager
+  labels:
+    app.kubernetes.io/name: vm-alertmanager
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -35,7 +37,7 @@ spec:
       name: envoy-http
       namespace: gateway-system
   hostnames:
-    - "vm-agent.home.tomokon.net"
+    - "vm-alertmanager.home.tomokon.net"
   rules:
     - matches:
         - path:
@@ -44,6 +46,6 @@ spec:
       backendRefs:
         - group: ""
           kind: Service
-          name: vmagent-vm-agent
-          port: 8429
+          name: vmalertmanager-vm-alertmanager
+          port: 9093
           weight: 1

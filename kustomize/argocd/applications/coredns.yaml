@@ -1,15 +1,16 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cert-manager-core
+  name: coredns-scrape
 spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
     targetRevision: main
-    path: kustomize/cert-manager/core
+    path: kustomize/coredns/scrape
   destination:
     server: https://kubernetes.default.svc
+    namespace: kube-system
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
