@@ -8,30 +8,23 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
+  # Argocd management resources
   - argocd-applications.yaml
+  - project-observability.yaml
 
-  - argocd-core.yaml
-  - argocd-config.yaml
-  - cert-manager-core.yaml
-  - cert-manager-config.yaml
-  - cert-manager-scrape.yaml
-  - envoy-gateway-core.yaml
-  - envoy-gateway-config.yaml
-  - grafana.yml
+  # observability
+  - grafana.yaml
   - kube-state-metrics.yaml
-  - kubevirt-core.yaml
-  - metallb-core.yaml
-  - metallb-config.yaml
-  - coredns-scrape.yaml
-  - node-exporter-scrape.yaml
   - node-exporter.yaml
+  - victoria-metrics.yaml
+
+  - argocd.yaml
+  - cert-manager.yaml
+  - coredns.yaml
+  - envoy-gateway.yaml
+  - kagent.yaml
+  - kubevirt.yaml
+  - metallb.yaml
   - os-image-repo.yaml
-  - rook-core.yaml
-  - rook-config.yaml
-  - tinkerbell-core.yaml
-  - tinkerbell-config.yaml
-  - victoria-metrics-core.yaml
-  - victoria-metrics-config.yaml
-  - kagent-crds.yaml
-  - kagent-core.yaml
-  - kagent-config.yaml
+  - rook.yaml
+  - tinkerbell.yaml

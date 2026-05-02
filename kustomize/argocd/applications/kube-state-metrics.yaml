@@ -3,13 +3,14 @@ kind: Application
 metadata:
   name: kube-state-metrics
 spec:
-  project: default
+  project: observability
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
     targetRevision: main
     path: kustomize/kube-state-metrics
   destination:
     server: https://kubernetes.default.svc
+    namespace: kube-system
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

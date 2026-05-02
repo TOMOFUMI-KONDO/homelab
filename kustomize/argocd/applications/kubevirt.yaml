@@ -1,15 +1,16 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: coredns-scrape
+  name: kubevirt-core
 spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
     targetRevision: main
-    path: kustomize/coredns/scrape
+    path: kustomize/kubevirt/core
   destination:
     server: https://kubernetes.default.svc
+    namespace: kubevirt
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

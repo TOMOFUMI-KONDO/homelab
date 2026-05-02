@@ -1,15 +1,16 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: victoria-metrics-config
+  name: grafana
 spec:
-  project: default
+  project: observability
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
     targetRevision: main
-    path: kustomize/victoria-metrics/config
+    path: kustomize/grafana
   destination:
     server: https://kubernetes.default.svc
+    namespace: grafana
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
