@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: vm-alert
+  labels:
+    app.kubernetes.io/name: vm-alert
+    app.kubernetes.io/component: alert
+spec:
+  replicaCount: 1
+  evaluationInterval: 30s
+  selectAllByDefault: true
+  datasource:
+    url: http://vmsingle-vm-single.vm.svc:8429
+  notifier:
+    url: http://vmalertmanager-vm-alertmanager.vm.svc:9093
+  remoteWrite:
+    url: http://vmsingle-vm-single.vm.svc:8429
+  remoteRead:
+    url: http://vmsingle-vm-single.vm.svc:8429
