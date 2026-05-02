@@ -1,9 +1,6 @@
 name: lint-kubernetes-manifests
 
 on:
-  push:
-    paths:
-      - "kustomize/**/*.yaml"
   pull_request:
     paths:
       - "kustomize/**/*.yaml"
