@@ -25,6 +25,7 @@ metadata:
 spec:
   replicaCount: 1
   configSecret: alertmanager-global-config
+  externalURL: https://vm-alert.home.tomokon.net
   selectAllByDefault: true
   # VMAlertmanagerConfig lives in `vm`, but alerts come from many namespaces
   # (and node-level alerts have no namespace label). Without this flag, the
