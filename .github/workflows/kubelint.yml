@@ -1,0 +1,18 @@
+name: lint-kubernetes-manifests
+
+on:
+  push:
+    paths:
+      - "kustomize/**/*.yaml"
+  pull_request:
+    paths:
+      - "kustomize/**/*.yaml"
+
+jobs:
+  kubelinter:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Scan yamls
+        uses: stackrox/kube-linter-action@v1
+        with:
+          directory: kustomize
