@@ -4,6 +4,8 @@ metadata:
   name: grafana-git-sync-setup
   annotations:
     argocd.argoproj.io/hook: PostSync
+    ignore-check.kube-linter.io/no-read-only-root-fs: "apk and runtime binary install require a writable root filesystem"
+    ignore-check.kube-linter.io/run-as-non-root: "apk requires root"
 spec:
   backoffLimit: 5
   ttlSecondsAfterFinished: 300
@@ -47,9 +49,9 @@ spec:
               echo "Installing dependencies..."
               apk add --no-cache yq
 
-              ARCH=$(uname -m | sed 's/aarch64/arm64/')
-              echo "Downloading grafanactl v0.1.9 (${ARCH})..."
-              wget -qO- "https://github.com/grafana/grafanactl/releases/download/v0.1.9/grafanactl_Linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
+              ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+              echo "Downloading gcx v0.2.11 (${ARCH})..."
+              wget -qO- "https://github.com/grafana/gcx/releases/download/v0.2.11/gcx_0.2.11_linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
 
               echo "Waiting for Grafana to be ready..."
               until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
@@ -68,8 +70,14 @@ spec:
                 /config/connection.yaml > /tmp/config/connection.yaml
 
               echo "Pushing resources to Grafana..."
-              grafanactl resources push --stop-on-error -v --path /tmp/config
+              gcx resources push --on-error=abort --path /tmp/config
               echo "Done."
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
           volumeMounts:
             - name: config
               mountPath: /config
