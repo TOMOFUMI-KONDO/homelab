@@ -20,12 +20,6 @@ all:
           ansible_host: 192.168.1.114
         home-k8s-worker05:
           ansible_host: 192.168.1.115
-        home-k8s-worker06:
-          ansible_host: 192.168.1.116
-        home-k8s-worker07:
-          ansible_host: 192.168.1.117
-        home-k8s-worker08:
-          ansible_host: 192.168.1.118
     hypervisor:
       hosts:
         home-hv01:
