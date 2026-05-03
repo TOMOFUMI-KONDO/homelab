@@ -3,3 +3,6 @@
 checks:
   ignorePaths:
     - kustomize/**/core/**
+  exclude:
+    # Selectors are injected by kustomize `labels.includeSelectors: true` at render time.
+    - mismatching-selector
