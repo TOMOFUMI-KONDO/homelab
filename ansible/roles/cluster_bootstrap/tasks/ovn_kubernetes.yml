@@ -26,6 +26,7 @@
         image:
           repository: ghcr.io/ovn-kubernetes/ovn-kubernetes/ovn-kube-ubuntu
           tag: "{{ ovn_kubernetes.image_version }}"
+  when: false # Set true to install
 
 # Upstream Helm chart is missing patch/update verbs for endpoints in the
 # ovnkube-db-ep Role. Without this, sb-ovsdb crashes when the ovnkube-db pod
@@ -48,6 +49,29 @@
         - apiGroups: [apps]
           resources: [statefulsets]
           verbs: [get]
+
+# ovnkube-node enables ovn_northd_status metric collection by detecting a pod with
+# ovn-db-pod=true on the same node, but ovn-northd runs in ovnkube-master (a separate
+# Deployment). Without co-location, ovn-appctl cannot find ovn-northd.pid on the local
+# host and the metric always returns -1.
+- name: Co-locate ovnkube-master with ovnkube-db via podAffinity
+  kubernetes.core.k8s:
+    state: patched
+    api_version: apps/v1
+    kind: Deployment
+    name: ovnkube-master
+    namespace: "{{ ovn_kubernetes.namespace }}"
+    definition:
+      spec:
+        template:
+          spec:
+            affinity:
+              podAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                  - labelSelector:
+                      matchLabels:
+                        ovn-db-pod: "true"
+                    topologyKey: kubernetes.io/hostname
 
 # Upstream alert rules use namespace/pod label selectors on kube-state-metrics metrics
 # (e.g. kube_pod_info, kube_pod_container_status_restarts_total). When VictoriaMetrics
