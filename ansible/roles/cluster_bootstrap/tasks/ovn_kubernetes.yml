@@ -48,3 +48,400 @@
         - apiGroups: [apps]
           resources: [statefulsets]
           verbs: [get]
+
+# Upstream alert rules use namespace/pod label selectors on kube-state-metrics metrics
+# (e.g. kube_pod_info, kube_pod_container_status_restarts_total). When VictoriaMetrics
+# scrapes kube-state-metrics it injects its own namespace label from the scrape target,
+# renaming the metric's original namespace/pod labels to exported_namespace/exported_pod.
+# Without this patch, all K8sNodeWithoutOvnKubeAgentRunning alerts fire for every node
+# because the namespace selector never matches.
+- name: Patch ovnkube-rules VMRule to use exported_namespace/exported_pod for kube-state-metrics labels
+  kubernetes.core.k8s:
+    state: patched
+    api_version: operator.victoriametrics.com/v1beta1
+    kind: VMRule
+    name: ovnkube-rules
+    namespace: "{{ ovn_kubernetes.namespace }}"
+    definition:
+      spec:
+        groups: &ovnkube_alert_groups
+          - name: general.rules
+            rules:
+              - alert: OvnKubeNoRunningManager
+                annotations:
+                  description: There is no running ovnkube-manager
+                expr: absent(up{job="ovnkube-master", namespace="ovn-kubernetes"} == 1)
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnKubeManagerMultipleLeaders
+                annotations:
+                  description: There are multiple ovnkube-manager leaders
+                expr: sum(ovnkube_controller_leader) > 1
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnKubeManagerNoLeader
+                annotations:
+                  description: There is no running ovnkube-manager leader
+                expr: max(ovnkube_controller_leader) == 0
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnKubePodRestarts # patched: namespace -> exported_namespace, $labels.pod -> $labels.exported_pod
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.exported_pod }} {{ $labels.container}} is restarting
+                    {{ printf "%.2f" $value }} times / 5 minutes.
+                expr: |
+                  rate(kube_pod_container_status_restarts_total{exported_namespace="ovn-kubernetes", container=~"ovnkube.*"}[15m]) * 60 * 5 > 0
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: K8sNodeWithoutOvnKubeAgentRunning # patched: namespace -> exported_namespace, pod -> exported_pod
+                annotations:
+                  description: !unsafe |
+                    All K8s nodes should be running OVN K8s Agent pods,
+                    but OVN K8s Agent pod is not running on {{ $labels.node }} node.
+                expr: |
+                  kube_node_info unless on(node)
+                  (kube_pod_info{exported_namespace="ovn-kubernetes", exported_pod=~"ovnkube-node.*"}) > 0
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighPodCreationLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The pod creation latency value {{ $value }} aggregated across
+                    all masters for the last 15minutes is more than 5 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                   sum by (le) (
+                     rate(ovnkube_controller_pod_creation_latency_seconds_bucket[15m])
+                   )
+                  ) > 5
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeIncreaseInPodCreationLatency99thPercentile
+                annotations:
+                  description: |
+                    The pod creation latency aggregated across all masters for the last
+                    15minutes is more than 5 seconds as compared to 15 minutes before last 15 minutes.
+                expr: |
+                  histogram_quantile(0.99,
+                   sum by (le) (
+                    rate(ovnkube_controller_pod_creation_latency_seconds_bucket[15m] offset 15m)
+                   )
+                  )
+                  -
+                  histogram_quantile(0.99,
+                   sum by (le) (
+                    rate(ovnkube_controller_pod_creation_latency_seconds_bucket[15m])
+                   )
+                  ) > 5
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighNBCliLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The ovn-nbctl 99th percentile CLI latency {{ $value }} aggregated
+                    across all masters for the last 15minutes is more than 3 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                    sum by (le) (
+                      rate(ovnkube_controller_ovn_cli_latency_seconds_bucket{command="ovn-nbctl"}[15m])
+                    )
+                  ) > 3
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighSBCliLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The ovn-sbctl 99th percentile CLI latency {{ $value }} aggregated
+                    across all masters for the last 15minutes is more than 3 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                    sum by (le) (
+                      rate(ovnkube_controller_ovn_cli_latency_seconds_bucket{command="ovn-sbctl"}[15m])
+                    )
+                  ) > 3
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighK8sNetworkPolicyUpdateLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The 99th percentile {{ $labels.name }} update latency {{ $value }} aggregated
+                    across all masters for the last 15minutes is more than 1 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                    sum by (le) (
+                      rate(ovnkube_controller_resource_update_latency_seconds_bucket{name="NetworkPolicy"}[15m])
+                    )
+                  ) > 1
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighK8sNamespaceUpdateLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The 99th percentile {{ $labels.name }} update latency {{ $value }}
+                    aggregated across all masters for the last 15minutes is more than 1 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                    sum by (le) (
+                      rate(ovnkube_controller_resource_update_latency_seconds_bucket{name="Namespace"}[15m])
+                    )
+                  ) > 1
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighK8sServiceUpdateLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The 99th percentile {{ $labels.name }} update latency {{ $value }} aggregated
+                    across all masters for the last 15minutes is more than 1 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                    sum by (le) (
+                      rate(ovnkube_controller_resource_update_latency_seconds_bucket{name="Service"}[15m])
+                    )
+                  ) > 1
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnKubeHighK8sEndpointUpdateLatency99thPercentile
+                annotations:
+                  description: !unsafe |
+                    The 99th percentile {{ $labels.name }} update latency {{ $value }} aggregated
+                    across all masters for the last 15minutes is more than 1 seconds.
+                expr: |
+                  histogram_quantile(0.99,
+                    sum by (le) (
+                      rate(ovnkube_controller_resource_update_latency_seconds_bucket{name="Endpoint"}[15m])
+                    )
+                  ) > 1
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnNBDBStale
+                annotations:
+                  description: |
+                    ovn-kubernetes has not written anything to the northbound database for too long
+                expr: time() - max(ovnkube_controller_nb_e2e_timestamp) > 120
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnSBDBStale
+                annotations:
+                  description: |
+                    ovn-northd has not successfully synced changes from northbound DB
+                    to the southbound DB for too long
+                expr: max(ovnkube_controller_nb_e2e_timestamp) - max(ovnkube_controller_sb_e2e_timestamp) > 120
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnNBDBContainerRestarts # patched: namespace -> exported_namespace, $labels.pod -> $labels.exported_pod
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.exported_pod }} nbdb container is
+                    restarting {{ printf "%.2f" $value }} times / 5 minutes
+                expr: |
+                  rate(kube_pod_container_status_restarts_total{exported_namespace="ovn-kubernetes", container="nb-ovsdb"}[15m]) * 60 * 5 > 0
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: OvnSBDBContainerRestarts # patched: namespace -> exported_namespace, $labels.pod -> $labels.exported_pod
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.exported_pod }} sbdb container is
+                    restarting {{ printf "%.2f" $value }} times / 5 minutes.
+                expr: |
+                  rate(kube_pod_container_status_restarts_total{exported_namespace="ovn-kubernetes", container="sb-ovsdb"}[15m]) * 60 * 5 > 0
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: OvnNBDBMultipleLeaders
+                annotations:
+                  description: There are multiple ovn-nbdb leaders
+                expr: sum(ovn_db_cluster_server_role{db_name="OVN_Northbound",server_role="leader"}) > 1
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnNBDBNoLeader
+                annotations:
+                  description: There is no running ovn-nbdb leader
+                expr: max(ovn_db_cluster_server_role{db_name="OVN_Northbound",server_role="leader"}) == 0
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnSBDBMultipleLeaders
+                annotations:
+                  description: There are multiple ovn-sbdb leaders
+                expr: sum(ovn_db_cluster_server_role{db_name="OVN_Southbound",server_role="leader"}) > 1
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnSBDBNoLeader
+                annotations:
+                  description: There is no running ovn-sbdb leader
+                expr: max(ovn_db_cluster_server_role{db_name="OVN_Southbound",server_role="leader"}) == 0
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnNorthdContainerRestarts # patched: namespace -> exported_namespace, $labels.pod -> $labels.exported_pod
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.exported_pod }} ovn-northd container is
+                    restarting {{ printf "%.2f" $value }} times / 5 minutes
+                expr: |
+                  rate(kube_pod_container_status_restarts_total{exported_namespace="ovn-kubernetes", container="ovn-northd"}[15m]) * 60 * 5 > 0
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: OvnNorthdNotActive
+                annotations:
+                  description: There is no running ovn-northd.
+                expr: sum(ovn_northd_status) != 1
+                for: 4m
+                labels:
+                  severity: critical
+
+              - alert: OvnNorthdTxnError
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.pod }} ovn-northd containers
+                    transaction error is {{ printf "%.2f" $value }} per second
+                expr: |
+                  rate(ovn_northd_txn_error{namespace="ovn-kubernetes",job="ovnkube-node"}[1m]) > 0
+                for: 10m
+                labels:
+                  severity: critical
+
+              - alert: OvnNorthdTxnIncomplete
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.pod }} ovn-northd containers
+                    transaction incomplete is {{ printf "%.2f" $value }} per second.
+                expr: |
+                  rate(ovn_northd_txn_incomplete{namespace="ovn-kubernetes",job="ovnkube-node"}[1m]) > 1
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: OvnControllerContainerRestarts # patched: namespace -> exported_namespace, $labels.pod -> $labels.exported_pod
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.exported_pod }} ovn-controller container
+                    is restarting {{ printf "%.2f" $value }} times / 5 minutes
+                expr: |
+                  rate(kube_pod_container_status_restarts_total{exported_namespace="ovn-kubernetes", container="ovn-controller"}[15m]) * 60 * 5 > 0
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: OvnControllerTxnError
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.pod }} ovn-controller containers
+                    transaction error is {{ printf "%.2f" $value }} per second.
+                expr: |
+                  rate(ovn_controller_txn_error{namespace="ovn-kubernetes",job="ovnkube-node"}[1m]) > 0
+                for: 10m
+                labels:
+                  severity: critical
+
+              - alert: OvnControllerTxnIncomplete
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.pod }} ovn-controller containers
+                    transaction incomplete is {{ printf "%.2f" $value }} per second
+                expr: |
+                  rate(ovn_controller_txn_incomplete{namespace="ovn-kubernetes",job="ovnkube-node"}[1m]) > 1
+                for: 30m
+                labels:
+                  severity: critical
+
+              - alert: OvnControllerLflowRun
+                annotations:
+                  description: !unsafe |
+                    Pod ovn-kubernetes/ {{ $labels.pod }} ovn-controller containers
+                    logical flow table translation is {{ printf "%.2f" $value }} per second.
+                expr: |
+                  rate(ovn_controller_lflow_run{namespace="ovn-kubernetes",job="ovnkube-node"}[1m]) > 0
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OvnControllerLowerGenevePortCount
+                annotations:
+                  description: !unsafe |
+                    The list of nodes that have a lower number of Geneve Ports and counts they have
+                    {{ range query "ovn_controller_integration_bridge_geneve_ports_total{job='ovnkube-node', namespace='ovn-kubernetes'} != scalar(count(kube_node_info)) - 1" }}
+                    {{ .Labels.instance }}: {{ .Value }}
+                    {{ end }}.
+                expr: |
+                  ovn_controller_integration_bridge_geneve_ports_total and
+                  (ovn_controller_integration_bridge_geneve_ports_total{job="ovnkube-node", namespace="ovn-kubernetes"}
+                  != scalar(count(kube_node_info)) - 1)
+                for: 10m
+                labels:
+                  severity: warning
+
+              - alert: OVNKubeAllocatedV4SubnetsDoNotMatch
+                annotations:
+                  message: !unsafe |
+                    ovnkube clustermanager allocated IPv4 host subnets value for {{ $labels.network_name }} network should be same as the number of K8s nodes
+                expr: |
+                  ovnkube_clustermanager_allocated_v4_host_subnets{job="ovnkube-master", namespace="ovn-kubernetes"} > 0 and
+                  ovnkube_clustermanager_allocated_v4_host_subnets{job="ovnkube-master", namespace="ovn-kubernetes"} != scalar(sum(kube_node_info))
+                for: 10m
+                labels:
+                  severity: major
+
+              - alert: OVNKubeAllocatedV6SubnetsDoNotMatch
+                annotations:
+                  message: !unsafe |
+                    ovnkube clustermanager allocated IPv6 host subnets value for {{ $labels.network_name }} network should be same as the number of K8s nodes
+                expr: |
+                  ovnkube_clustermanager_allocated_v6_host_subnets{job="ovnkube-master", namespace="ovn-kubernetes"} > 0 and
+                  ovnkube_clustermanager_allocated_v6_host_subnets{job="ovnkube-master", namespace="ovn-kubernetes"} != scalar(sum(kube_node_info))
+                for: 10m
+                labels:
+                  severity: major
+
+- name: Patch ovnkube-rules PrometheusRule to use exported_namespace/exported_pod for kube-state-metrics labels
+  kubernetes.core.k8s:
+    state: patched
+    api_version: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    name: ovnkube-rules
+    namespace: "{{ ovn_kubernetes.namespace }}"
+    definition:
+      spec:
+        groups: *ovnkube_alert_groups
