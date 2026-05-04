@@ -79,11 +79,11 @@
 # renaming the metric's original namespace/pod labels to exported_namespace/exported_pod.
 # Without this patch, all K8sNodeWithoutOvnKubeAgentRunning alerts fire for every node
 # because the namespace selector never matches.
-- name: Patch ovnkube-rules VMRule to use exported_namespace/exported_pod for kube-state-metrics labels
+- name: Patch ovnkube-rules PrometheusRule to use exported_namespace/exported_pod for kube-state-metrics labels
   kubernetes.core.k8s:
     state: patched
-    api_version: operator.victoriametrics.com/v1beta1
-    kind: VMRule
+    api_version: monitoring.coreos.com/v1
+    kind: PrometheusRule
     name: ovnkube-rules
     namespace: "{{ ovn_kubernetes.namespace }}"
     definition:
@@ -458,14 +458,3 @@
                 for: 10m
                 labels:
                   severity: major
-
-- name: Patch ovnkube-rules PrometheusRule to use exported_namespace/exported_pod for kube-state-metrics labels
-  kubernetes.core.k8s:
-    state: patched
-    api_version: monitoring.coreos.com/v1
-    kind: PrometheusRule
-    name: ovnkube-rules
-    namespace: "{{ ovn_kubernetes.namespace }}"
-    definition:
-      spec:
-        groups: *ovnkube_alert_groups
