@@ -1,0 +1,45 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: argocd
+  labels:
+    app.kubernetes.io/name: argocd
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: argocd
+      rules:
+        - alert: ArgoCDAppNotSynced
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ArgoCD app {{ $labels.namespace }}/{{ $labels.name }} not synced"
+            description: "Sync status is {{ $labels.sync_status }} for more than 15 minutes."
+
+        - alert: ArgoCDAppUnhealthy
+          expr: argocd_app_info{health_status!~"Healthy|Progressing"} == 1
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "ArgoCD app {{ $labels.namespace }}/{{ $labels.name }} unhealthy"
+            description: "Health status is {{ $labels.health_status }} for more than 15 minutes."
+
+        - alert: ArgoCDClusterDisconnected
+          expr: argocd_cluster_connection_status != 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "ArgoCD cannot reach cluster {{ $labels.server }}"
+            description: "Cluster connection status has been unhealthy for more than 5 minutes."
+
+        - alert: ArgoCDSyncFailing
+          expr: increase(argocd_app_sync_total{phase="Failed"}[1h]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "ArgoCD app {{ $labels.namespace }}/{{ $labels.name }} sync failing"
+            description: "App has {{ $value }} failed syncs in the last hour."

@@ -45,6 +45,33 @@ spec:
             summary: "Node {{ $labels.instance }} disk {{ $labels.mountpoint }} is almost full"
             description: "Disk usage is above 85%. Current value: {{ $value }}%"
 
+        - alert: NodeFilesystemInodesAlmostFull
+          expr: (1 - node_filesystem_files_free{fstype!~"tmpfs|overlay"} / node_filesystem_files) * 100 > 85
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node {{ $labels.instance }} filesystem {{ $labels.mountpoint }} is running out of inodes"
+            description: "Inode usage is above 85%. Current value: {{ $value }}%"
+
+        - alert: NodeNetworkInterfaceDown
+          expr: node_network_up{device!~"lo|veth.*|docker.*|cni.*|flannel.*|cilium.*|ovn.*|genev.*|br-.*"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Network interface {{ $labels.device }} on {{ $labels.instance }} is down"
+            description: "Interface has been down for more than 10 minutes."
+
+        - alert: NodeClockSkew
+          expr: abs(node_timex_offset_seconds) > 0.5
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Clock on {{ $labels.instance }} is skewed"
+            description: "Clock offset is {{ $value }}s, exceeding 500ms for more than 10 minutes."
+
     - name: pod
       rules:
         - alert: PodCrashLooping
@@ -64,6 +91,24 @@ spec:
           annotations:
             summary: "Pod {{ $labels.exported_namespace }}/{{ $labels.exported_pod }} is not ready"
             description: "Pod has been in {{ $labels.phase }} phase for more than 15 minutes."
+
+        - alert: PodContainerOOMKilled
+          expr: |
+            kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+              and (time() - on(exported_namespace, exported_pod, container) kube_pod_container_status_last_terminated_timestamp) < 600
+          labels:
+            severity: warning
+          annotations:
+            summary: "Container {{ $labels.exported_namespace }}/{{ $labels.exported_pod }}/{{ $labels.container }} was OOMKilled"
+            description: "Container was OOMKilled within the last 10 minutes. Review memory limits."
+
+        - alert: ContainerOOMEvents
+          expr: increase(container_oom_events_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OOM event in container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}"
+            description: "{{ $value }} OOM event(s) observed in the container in the last 15 minutes."
 
     - name: deployment
       rules:

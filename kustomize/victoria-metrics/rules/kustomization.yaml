@@ -10,3 +10,9 @@ labels:
 
 resources:
   - infra-rules.yaml
+  - kubernetes-rules.yaml
+  - victoriametrics-rules.yaml
+  - argocd-rules.yaml
+  - certmanager-rules.yaml
+  - coredns-rules.yaml
+  - ovn-rules.yaml

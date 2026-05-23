@@ -1,0 +1,27 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: ovn
+  labels:
+    app.kubernetes.io/name: ovn
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: ovn
+      rules:
+        - alert: OVNComponentDown
+          expr: up{job=~"ovnkube-master|ovnkube-node"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "OVN component {{ $labels.job }} on {{ $labels.instance }} is down"
+            description: "OVN metrics endpoint has been unreachable for more than 5 minutes."
+
+        - alert: OVNControllerNetlinkOverflow
+          expr: increase(ovn_controller_netlink_overflow[10m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OVN controller netlink overflow on {{ $labels.instance }}"
+            description: "Netlink socket overflowed — packets/events may have been lost."

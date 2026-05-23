@@ -1,0 +1,63 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: victoriametrics
+  labels:
+    app.kubernetes.io/name: victoriametrics
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: vm-stack
+      rules:
+        - alert: VMComponentDown
+          expr: up{job=~"vmagent-.*|vmalert-.*|vmalertmanager-.*|vmsingle-.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "VictoriaMetrics component {{ $labels.job }} ({{ $labels.instance }}) is down"
+            description: "Component has been unreachable for more than 5 minutes."
+
+        - alert: VMAgentRemoteWriteErrors
+          expr: rate(vmagent_remotewrite_errors_total[5m]) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "vmagent remote_write errors on {{ $labels.instance }}"
+            description: "vmagent is hitting errors writing to VMSingle at a rate of {{ $value }} errors/s."
+
+        - alert: VMAgentSamplesDropped
+          expr: rate(vmagent_remotewrite_packets_dropped_total[5m]) > 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "vmagent dropping samples on {{ $labels.instance }}"
+            description: "vmagent has dropped samples for more than 10 minutes — metric data is being lost."
+
+        - alert: VMAgentPendingDataHigh
+          expr: vmagent_remotewrite_pending_data_bytes > 5e8
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "vmagent pending data > 500MB on {{ $labels.instance }}"
+            description: "vmagent has {{ $value | humanize1024 }}B of pending data — remote storage may be unhealthy."
+
+        - alert: VMAlertRuleEvaluationErrors
+          expr: increase(vmalert_alerting_rules_errors_total[10m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "vmalert rule evaluation errors in group {{ $labels.group }}"
+            description: "Rule {{ $labels.alertname }} in group {{ $labels.group }} is failing to evaluate."
+
+        - alert: VMRowsIgnored
+          expr: rate(vm_rows_ignored_total[5m]) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "VictoriaMetrics is ignoring rows on {{ $labels.instance }}"
+            description: "VictoriaMetrics is ignoring incoming rows ({{ $value }}/s), reason: {{ $labels.reason }}."

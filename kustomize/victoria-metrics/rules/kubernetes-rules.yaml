@@ -1,0 +1,108 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: kubernetes
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: kubernetes-node
+      rules:
+        - alert: KubeNodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Node {{ $labels.node }} is NotReady"
+            description: "Node has been NotReady for more than 10 minutes."
+
+        - alert: KubeNodeUnschedulable
+          expr: kube_node_spec_unschedulable == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node {{ $labels.node }} is cordoned"
+            description: "Node has been marked unschedulable for more than 30 minutes."
+
+    - name: kubernetes-workload
+      rules:
+        - alert: KubeDaemonSetRolloutStuck
+          expr: kube_daemonset_status_number_unavailable > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "DaemonSet {{ $labels.exported_namespace }}/{{ $labels.daemonset }} rollout stuck"
+            description: "{{ $value }} pods unavailable for more than 15 minutes."
+
+        - alert: KubeDaemonSetMisscheduled
+          expr: kube_daemonset_status_number_misscheduled > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "DaemonSet {{ $labels.exported_namespace }}/{{ $labels.daemonset }} has misscheduled pods"
+            description: "{{ $value }} pods are running on nodes that do not match the DaemonSet selector."
+
+        - alert: KubeStatefulSetReplicasMismatch
+          expr: (kube_statefulset_status_replicas - kube_statefulset_status_replicas_ready) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "StatefulSet {{ $labels.exported_namespace }}/{{ $labels.statefulset }} has replica mismatch"
+            description: "{{ $value }} replicas are not ready for more than 15 minutes."
+
+        - alert: KubeJobFailed
+          expr: kube_job_status_failed > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Job {{ $labels.exported_namespace }}/{{ $labels.job_name }} failed"
+            description: "Job has {{ $value }} failed pods."
+
+        - alert: KubeContainerCPUThrottling
+          expr: |
+            sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD"}[5m]))
+              / sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD"}[5m])) > 0.5
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} CPU throttling > 50%"
+            description: "More than 50% of CPU periods have been throttled for more than 15 minutes."
+
+    - name: kubernetes-storage
+      rules:
+        - alert: KubePVCPending
+          expr: kube_persistentvolumeclaim_status_phase{phase="Pending"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "PVC {{ $labels.exported_namespace }}/{{ $labels.persistentvolumeclaim }} pending"
+            description: "PVC has been pending for more than 15 minutes."
+
+        - alert: KubePVCLost
+          expr: kube_persistentvolumeclaim_status_phase{phase="Lost"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "PVC {{ $labels.exported_namespace }}/{{ $labels.persistentvolumeclaim }} is Lost"
+            description: "PVC entered the Lost phase."
+
+    - name: kubernetes-kubelet
+      rules:
+        - alert: KubeletDown
+          expr: up{job=~"vm/kubelet.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Kubelet on {{ $labels.node }} is down"
+            description: "Kubelet metrics endpoint has been unreachable for more than 5 minutes."
