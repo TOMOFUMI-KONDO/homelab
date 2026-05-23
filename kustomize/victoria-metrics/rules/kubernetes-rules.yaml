@@ -29,6 +29,51 @@ spec:
 
     - name: kubernetes-workload
       rules:
+        - alert: PodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.exported_namespace }}/{{ $labels.exported_pod }} is crash looping"
+            description: "Pod has restarted {{ $value }} times in the last 15 minutes."
+
+        - alert: PodNotReady
+          expr: kube_pod_status_phase{phase=~"Pending|Unknown"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.exported_namespace }}/{{ $labels.exported_pod }} is not ready"
+            description: "Pod has been in {{ $labels.phase }} phase for more than 15 minutes."
+
+        - alert: PodContainerOOMKilled
+          expr: |
+            kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+              and (time() - on(exported_namespace, exported_pod, container) kube_pod_container_status_last_terminated_timestamp) < 600
+          labels:
+            severity: warning
+          annotations:
+            summary: "Container {{ $labels.exported_namespace }}/{{ $labels.exported_pod }}/{{ $labels.container }} was OOMKilled"
+            description: "Container was OOMKilled within the last 10 minutes. Review memory limits."
+
+        - alert: ContainerOOMEvents
+          expr: increase(container_oom_events_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OOM event in container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}"
+            description: "{{ $value }} OOM event(s) observed in the container in the last 15 minutes."
+
+        - alert: DeploymentReplicasMismatch
+          expr: (kube_deployment_spec_replicas - kube_deployment_status_replicas_ready) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Deployment {{ $labels.exported_namespace }}/{{ $labels.deployment }} has replica mismatch"
+            description: "{{ $value }} replicas are missing for more than 15 minutes."
+
         - alert: KubeDaemonSetRolloutStuck
           expr: kube_daemonset_status_number_unavailable > 0
           for: 15m

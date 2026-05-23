@@ -9,15 +9,10 @@ spec:
   groups:
     - name: ovn
       rules:
-        - alert: OVNComponentDown
-          expr: up{job=~"ovnkube-master|ovnkube-node"} == 0
-          for: 5m
-          labels:
-            severity: critical
-          annotations:
-            summary: "OVN component {{ $labels.job }} on {{ $labels.instance }} is down"
-            description: "OVN metrics endpoint has been unreachable for more than 5 minutes."
-
+        # ovnkube-master/db health, container restarts, latency, leader election,
+        # northd/controller transaction errors, and DB staleness are all covered
+        # by the helm-shipped ovnkube-rules VMRule.
+        # Only signals not covered upstream are defined here.
         - alert: OVNControllerNetlinkOverflow
           expr: increase(ovn_controller_netlink_overflow[10m]) > 0
           labels:
