@@ -55,7 +55,9 @@ spec:
             description: "Inode usage is above 85%. Current value: {{ $value }}%"
 
         - alert: NodeNetworkInterfaceDown
-          expr: node_network_up{device!~"lo|veth.*|docker.*|cni.*|flannel.*|cilium.*|ovn.*|genev.*|br-.*"} == 0
+          # Excludes loopback, container/CNI virtual interfaces, and OVN/OVS-managed devices
+          # (breth0, br-int, ovs-system, geneve tunnels) which normally report operstate != "up".
+          expr: node_network_up{device!~"lo|veth.*|docker.*|cni.*|flannel.*|cilium.*|ovn.*|ovs.*|genev.*|br.*"} == 0
           for: 10m
           labels:
             severity: warning

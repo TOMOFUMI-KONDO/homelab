@@ -102,13 +102,15 @@ spec:
             description: "{{ $value }} replicas are not ready for more than 15 minutes."
 
         - alert: KubeJobFailed
-          expr: kube_job_status_failed > 0
+          expr: |
+            kube_job_status_failed > 0
+              unless on(exported_namespace, job_name) kube_job_complete{condition="true"} == 1
           for: 5m
           labels:
             severity: warning
           annotations:
             summary: "Job {{ $labels.exported_namespace }}/{{ $labels.job_name }} failed"
-            description: "Job has {{ $value }} failed pods."
+            description: "Job has {{ $value }} failed pod(s) and has not completed successfully."
 
         - alert: KubeContainerCPUThrottling
           expr: |
