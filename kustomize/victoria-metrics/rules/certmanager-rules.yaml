@@ -1,0 +1,46 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: cert-manager
+  labels:
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: cert-manager
+      rules:
+        - alert: CertNotReady
+          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} is not ready"
+            description: "Certificate has been in a non-Ready state for more than 15 minutes."
+
+        - alert: CertExpiringSoon
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 7 * 24 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} expires in < 7 days"
+            description: "Expires in {{ $value | humanizeDuration }}."
+
+        - alert: CertExpiringCritical
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 24 * 3600
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} expires in < 24h"
+            description: "Expires in {{ $value | humanizeDuration }} — renewal is overdue."
+
+        - alert: CertManagerSyncErrors
+          expr: rate(certmanager_controller_sync_error_count[15m]) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "cert-manager controller {{ $labels.controller }} reporting sync errors"
+            description: "Error rate: {{ $value }}/s."

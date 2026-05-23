@@ -1,0 +1,22 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: ovn
+  labels:
+    app.kubernetes.io/name: ovn
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: ovn
+      rules:
+        # ovnkube-master/db health, container restarts, latency, leader election,
+        # northd/controller transaction errors, and DB staleness are all covered
+        # by the helm-shipped ovnkube-rules VMRule.
+        # Only signals not covered upstream are defined here.
+        - alert: OVNControllerNetlinkOverflow
+          expr: increase(ovn_controller_netlink_overflow[10m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OVN controller netlink overflow on {{ $labels.instance }}"
+            description: "Netlink socket overflowed — packets/events may have been lost."
