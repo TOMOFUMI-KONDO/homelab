@@ -13,6 +13,12 @@ spec:
     - action: labelmap
       regex: __meta_kubernetes_node_label_(.+)
 
+    # KubeVirt adds hundreds of *.node.kubevirt.io/* node-feature labels
+    # (cpu-feature, cpu-model, host-model, hyperv, machine-type, ...) that
+    # blow past maxLabelsPerTimeseries on every cAdvisor/kubelet series.
+    - action: labeldrop
+      regex: .+_node_kubevirt_io_.+
+
     - targetLabel: __address__
       replacement: kubernetes.default.svc:443
 
@@ -36,6 +42,9 @@ spec:
     - action: labelmap
       regex: __meta_kubernetes_node_label_(.+)
 
+    - action: labeldrop
+      regex: .+_node_kubevirt_io_.+
+
     - targetLabel: __address__
       replacement: kubernetes.default.svc:443
 
@@ -58,6 +67,9 @@ spec:
   relabelConfigs:
     - action: labelmap
       regex: __meta_kubernetes_node_label_(.+)
+
+    - action: labeldrop
+      regex: .+_node_kubevirt_io_.+
 
     - targetLabel: __address__
       replacement: kubernetes.default.svc:443
