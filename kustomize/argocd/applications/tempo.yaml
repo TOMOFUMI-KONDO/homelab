@@ -22,12 +22,10 @@ spec:
             - ReadWriteOnce
           size: 50Gi
         # vm-operator would auto-convert a chart-managed ServiceMonitor into a
-        # VMServiceScrape (its PrometheusConverter is on by default), so flipping
-        # this to `true` would work. We keep it `false` and hand-write the
-        # VMServiceScrape under kustomize/tempo/config/ instead, to stay consistent
-        # with every other VM-scraped component in this repo (kagent, cert-manager,
-        # coredns, kube-state-metrics, node-exporter) and to avoid two-resource
-        # debugging when scraping breaks.
+        # VMServiceScrape , so flipping this to `true` would work.
+        # However We keep it `false` and hand-write the VMServiceScrape under
+        # kustomize/tempo/config/ instead, to stay consistent with every other
+        # VM-scraped component in this repo.
         serviceMonitor:
           enabled: false
   destination:
