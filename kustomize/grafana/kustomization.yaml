@@ -24,5 +24,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - http-route.yaml
+  - datasources.yaml
   - git-sync-configmap.yaml
   - git-sync-setup-job.yaml

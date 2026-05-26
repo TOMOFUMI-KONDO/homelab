@@ -34,6 +34,27 @@ spec:
     helm:
       releaseName: kagent
       values: |
+        controller:
+          # Inject the node's IP via Downward API and override the OTLP endpoint
+          # set by envFrom the ConfigMap.
+          env:
+            - name: K8S_NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: "http://$(K8S_NODE_IP):4317"
+
+        # LLM Provider configuration
+        # Create secret before deploying:
+        #   kubectl create secret generic kagent-openai \
+        #     --namespace kagent \
+        #     --from-literal=OPENAI_API_KEY=<your-api-key>
+        providers:
+          default: openAI
+          openAI:
+            model: "gpt-5.4-mini"
+
         # Minimal agent installation
         agents:
           k8s-agent:
@@ -72,15 +93,15 @@ spec:
             url: "http://grafana.grafana:3000"
             secretRef: "grafana-mcp"
 
-        # LLM Provider configuration
-        # Create secret before deploying:
-        #   kubectl create secret generic kagent-openai \
-        #     --namespace kagent \
-        #     --from-literal=OPENAI_API_KEY=<your-api-key>
-        providers:
-          default: openAI
-          openAI:
-            model: "gpt-5.4-mini"
+        # OTLP tracing —  The endpoint is set by the envvar `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`
+        # constructed using the Downward API, but placeholder value must be a non-empty string
+        # because the chart only renders the companion OTLP env vars when the endpoint value is truthy.
+        otel:
+          tracing:
+            enabled: true
+            exporter:
+              otlp:
+                endpoint: http://placeholder:4317
   destination:
     server: https://kubernetes.default.svc
     namespace: kagent

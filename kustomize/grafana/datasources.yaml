@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+data:
+  datasources.yaml: |-
+    apiVersion: 1
+    datasources:
+      - name: prometheus
+        type: prometheus
+        access: proxy
+        uid: dfi63mlj30vswa # Backward compatibility
+        url: http://vmsingle-vm-single.vm.svc.cluster.local:8429
+        isDefault: true
+        jsonData:
+          pdcInjected: false
+      - name: Tempo
+        type: tempo
+        access: proxy
+        uid: tempo
+        url: http://tempo.tempo.svc.cluster.local:3200
+        jsonData:
+          nodeGraph:
+            enabled: true

@@ -59,6 +59,9 @@ spec:
               name: grafana-ini
               subPath: grafana.ini
               readOnly: true
+            - mountPath: /etc/grafana/provisioning/datasources
+              name: grafana-datasources
+              readOnly: true
             - mountPath: /tmp
               name: tmp
       volumes:
@@ -68,5 +71,8 @@ spec:
         - name: grafana-ini
           configMap:
             name: grafana-ini
+        - name: grafana-datasources
+          configMap:
+            name: grafana-datasources
         - name: tmp
           emptyDir: {}
