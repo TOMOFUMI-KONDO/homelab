@@ -1,0 +1,79 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-collector-core
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: observability
+  source:
+    chart: opentelemetry-collector
+    repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+    targetRevision: 0.156.2
+    helm:
+      releaseName: otel-collector
+      values: |
+        # Agent pattern: one collector per node, no central gateway. Producers reach
+        # the same-node pod through the node's IP + hostPort, so no Kubernetes Service
+        # is needed. The chart skips Service creation in daemonset mode by default.
+        mode: daemonset
+        image:
+          repository: otel/opentelemetry-collector-contrib
+        # Enable self-metrics port for VMPodScrape and disable receivers we don't
+        # ingest so each node's hostPort surface is minimal.
+        ports:
+          metrics:
+            enabled: true
+          jaeger-compact:
+            enabled: false
+          jaeger-thrift:
+            enabled: false
+          jaeger-grpc:
+            enabled: false
+          zipkin:
+            enabled: false
+        config:
+          exporters:
+            otlp/tempo:
+              endpoint: tempo.tempo.svc.cluster.local:4317
+              tls:
+                insecure: true
+          service:
+            pipelines:
+              traces:
+                exporters: [otlp/tempo]
+                # Drop the unused jaeger/zipkin receivers
+                receivers: [otlp]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: otel
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-collector-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: observability
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    targetRevision: main
+    path: kustomize/otel-collector/config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: otel
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

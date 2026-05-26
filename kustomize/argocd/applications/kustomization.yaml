@@ -16,6 +16,8 @@ resources:
   - grafana.yaml
   - kube-state-metrics.yaml
   - node-exporter.yaml
+  - otel-collector.yaml
+  - tempo.yaml
   - victoria-metrics.yaml
 
   - argocd.yaml
