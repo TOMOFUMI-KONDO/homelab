@@ -1,0 +1,69 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: tempo
+  labels:
+    app.kubernetes.io/name: tempo
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: tempo
+      rules:
+        - alert: TempoDown
+          expr: up{job=~"tempo/tempo-scrape.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Tempo instance {{ $labels.instance }} is down"
+            description: "Tempo metrics endpoint has been unreachable for more than 5 minutes."
+
+        - alert: TempoDistributorPushErrors
+          expr: |
+            sum by (instance) (rate(tempo_distributor_push_duration_seconds_count{status_code!~"2.."}[5m]))
+              / sum by (instance) (rate(tempo_distributor_push_duration_seconds_count[5m])) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tempo distributor on {{ $labels.instance }} returning > 5% errors"
+            description: "{{ $value | humanizePercentage }} of distributor pushes are failing."
+
+        - alert: TempoIngesterFlushFailures
+          expr: sum by (instance) (rate(tempo_ingester_failed_flushes_total[10m])) > 0
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Tempo ingester {{ $labels.instance }} flush failures"
+            description: "Ingester is failing to flush blocks at {{ $value }}/s — traces at risk."
+
+        - alert: TempodbCompactionErrors
+          expr: increase(tempodb_compaction_errors_total[15m]) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tempo compaction errors on {{ $labels.instance }}"
+            description: "Compactor reported {{ $value }} error(s) in 15m — backlog may grow."
+
+        - alert: TempoRequestLatencyHigh
+          expr: |
+            histogram_quantile(0.99,
+              sum by (le, route) (rate(tempo_request_duration_seconds_bucket{route=~"/tempopb.Pusher/.*|api_traces|api_search.*"}[5m]))
+            ) > 2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tempo p99 latency > 2s on route {{ $labels.route }}"
+            description: "p99 request duration is {{ $value }}s for the last 10 minutes."
+
+        - alert: TempoIngesterRestartingFrequently
+          expr: changes(process_start_time_seconds{job=~"tempo/tempo-scrape.*"}[1h]) > 2
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tempo instance {{ $labels.instance }} restarted > 2 times in 1h"
+            description: "Process has restarted {{ $value }} times in the last hour — check OOM or panics."

@@ -1,0 +1,64 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: otel-collector
+  labels:
+    app.kubernetes.io/name: otel-collector
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: otel-collector
+      rules:
+        - alert: OtelCollectorDown
+          expr: up{job=~"otel/otel-collector-scrape.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "OpenTelemetry Collector pod {{ $labels.pod }} is down"
+            description: "Collector metrics endpoint has been unreachable for more than 5 minutes."
+
+        - alert: OtelCollectorReceiverRefusedSpans
+          expr: sum by (pod, receiver) (rate(otelcol_receiver_refused_spans_total[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Collector {{ $labels.pod }} receiver {{ $labels.receiver }} refusing spans"
+            description: "Receiver is refusing spans at {{ $value }}/s — collector is back-pressured or misconfigured."
+
+        - alert: OtelCollectorExporterSendFailed
+          expr: sum by (pod, exporter) (rate(otelcol_exporter_send_failed_spans_total[5m])) > 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Collector {{ $labels.pod }} exporter {{ $labels.exporter }} failing to send spans"
+            description: "Exporter has been failing at {{ $value }}/s for 10 minutes — traces are not reaching Tempo."
+
+        - alert: OtelCollectorExporterQueueNearFull
+          expr: otelcol_exporter_queue_size / clamp_min(otelcol_exporter_queue_capacity, 1) > 0.8
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Collector {{ $labels.pod }} exporter {{ $labels.exporter }} queue > 80% full"
+            description: "Queue at {{ $value | humanizePercentage }} of capacity — risk of dropping spans."
+
+        - alert: OtelCollectorExporterEnqueueFailed
+          expr: sum by (pod, exporter) (rate(otelcol_exporter_enqueue_failed_spans_total[5m])) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Collector {{ $labels.pod }} dropping spans on enqueue (exporter {{ $labels.exporter }})"
+            description: "Exporter queue is full and rejecting new spans at {{ $value }}/s — data is being lost."
+
+        - alert: OtelCollectorProcessorDroppedSpans
+          expr: sum by (pod, processor) (rate(otelcol_processor_dropped_spans_total[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Collector {{ $labels.pod }} processor {{ $labels.processor }} dropping spans"
+            description: "Processor dropping spans at {{ $value }}/s — investigate filter/batch/memory_limiter config."
