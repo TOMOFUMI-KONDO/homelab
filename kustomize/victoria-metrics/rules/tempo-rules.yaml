@@ -10,7 +10,7 @@ spec:
     - name: tempo
       rules:
         - alert: TempoDown
-          expr: up{job=~"tempo/tempo-scrape.*"} == 0
+          expr: up{job="tempo"} == 0
           for: 5m
           labels:
             severity: critical
@@ -20,7 +20,7 @@ spec:
 
         - alert: TempoDistributorPushErrors
           expr: |
-            sum by (instance) (rate(tempo_distributor_push_duration_seconds_count{status_code!~"2.."}[5m]))
+            sum by (instance) (rate(tempo_distributor_push_duration_seconds_count{status_code=~"4..|5.."}[5m]))
               / sum by (instance) (rate(tempo_distributor_push_duration_seconds_count[5m])) > 0.05
           for: 10m
           labels:
@@ -50,7 +50,7 @@ spec:
         - alert: TempoRequestLatencyHigh
           expr: |
             histogram_quantile(0.99,
-              sum by (le, route) (rate(tempo_request_duration_seconds_bucket{route=~"/tempopb.Pusher/.*|api_traces|api_search.*"}[5m]))
+              sum by (le, route) (rate(tempo_request_duration_seconds_bucket{route!~"ready|metrics"}[5m]))
             ) > 2
           for: 10m
           labels:
@@ -60,7 +60,7 @@ spec:
             description: "p99 request duration is {{ $value }}s for the last 10 minutes."
 
         - alert: TempoIngesterRestartingFrequently
-          expr: changes(process_start_time_seconds{job=~"tempo/tempo-scrape.*"}[1h]) > 2
+          expr: changes(process_start_time_seconds{job="tempo"}[1h]) > 2
           for: 5m
           labels:
             severity: warning

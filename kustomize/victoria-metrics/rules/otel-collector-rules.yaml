@@ -10,7 +10,7 @@ spec:
     - name: otel-collector
       rules:
         - alert: OtelCollectorDown
-          expr: up{job=~"otel/otel-collector-scrape.*"} == 0
+          expr: up{job="otel/otel-collector-scrape"} == 0
           for: 5m
           labels:
             severity: critical
@@ -19,7 +19,7 @@ spec:
             description: "Collector metrics endpoint has been unreachable for more than 5 minutes."
 
         - alert: OtelCollectorReceiverRefusedSpans
-          expr: sum by (pod, receiver) (rate(otelcol_receiver_refused_spans_total[5m])) > 0
+          expr: sum by (pod, receiver) (rate(otelcol_receiver_refused_spans[5m])) > 0
           for: 10m
           labels:
             severity: warning
@@ -28,7 +28,7 @@ spec:
             description: "Receiver is refusing spans at {{ $value }}/s — collector is back-pressured or misconfigured."
 
         - alert: OtelCollectorExporterSendFailed
-          expr: sum by (pod, exporter) (rate(otelcol_exporter_send_failed_spans_total[5m])) > 0
+          expr: sum by (pod, exporter) (rate(otelcol_exporter_send_failed_spans[5m])) > 0
           for: 10m
           labels:
             severity: critical
@@ -46,7 +46,7 @@ spec:
             description: "Queue at {{ $value | humanizePercentage }} of capacity — risk of dropping spans."
 
         - alert: OtelCollectorExporterEnqueueFailed
-          expr: sum by (pod, exporter) (rate(otelcol_exporter_enqueue_failed_spans_total[5m])) > 0
+          expr: sum by (pod, exporter) (rate(otelcol_exporter_enqueue_failed_spans[5m])) > 0
           for: 5m
           labels:
             severity: critical
@@ -55,7 +55,7 @@ spec:
             description: "Exporter queue is full and rejecting new spans at {{ $value }}/s — data is being lost."
 
         - alert: OtelCollectorProcessorDroppedSpans
-          expr: sum by (pod, processor) (rate(otelcol_processor_dropped_spans_total[5m])) > 0
+          expr: sum by (pod, processor) (rate(otelcol_processor_dropped_spans[5m])) > 0
           for: 10m
           labels:
             severity: warning
