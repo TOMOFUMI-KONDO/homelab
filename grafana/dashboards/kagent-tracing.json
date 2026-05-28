@@ -63,7 +63,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until kagent emits OTLP traces via the node-local otel-collector. Trigger an agent run (e.g. via the kagent UI or API) to populate. TraceQL \"no data\" here means no spans matching the filter currently exist in Tempo.",
+          "description": "\"No data\" means no spans matching this TraceQL filter currently exist in Tempo. Trigger an agent run (via the kagent UI or API) to emit OTLP traces.",
           "id": 1,
           "links": [],
           "title": "Recent kagent spans",
@@ -142,7 +142,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until kagent emits OTLP traces via the node-local otel-collector. Trigger an agent run (e.g. via the kagent UI or API) to populate. TraceQL \"no data\" here means no spans matching the filter currently exist in Tempo.",
+          "description": "\"No data\" means no spans matching this TraceQL filter currently exist in Tempo. Trigger an agent run (via the kagent UI or API) to emit OTLP traces.",
           "id": 2,
           "links": [],
           "title": "Error spans",
@@ -221,7 +221,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until kagent emits OTLP traces via the node-local otel-collector. Trigger an agent run (e.g. via the kagent UI or API) to populate. TraceQL \"no data\" here means no spans matching the filter currently exist in Tempo.",
+          "description": "\"No data\" means no spans matching this TraceQL filter currently exist in Tempo. Trigger an agent run (via the kagent UI or API) to emit OTLP traces.",
           "id": 3,
           "links": [],
           "title": "Slow spans (duration > 5s)",
@@ -300,7 +300,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until kagent emits OTLP traces via the node-local otel-collector. Trigger an agent run (e.g. via the kagent UI or API) to populate. TraceQL \"no data\" here means no spans matching the filter currently exist in Tempo.",
+          "description": "\"No data\" means no spans matching this TraceQL filter currently exist in Tempo. Trigger an agent run (via the kagent UI or API) to emit OTLP traces.",
           "id": 4,
           "links": [],
           "title": "Agent-run spans",
@@ -379,7 +379,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until kagent emits OTLP traces via the node-local otel-collector. Trigger an agent run (e.g. via the kagent UI or API) to populate. TraceQL \"no data\" here means no spans matching the filter currently exist in Tempo.",
+          "description": "\"No data\" means no spans matching this TraceQL filter currently exist in Tempo. Trigger an agent run (via the kagent UI or API) to emit OTLP traces.",
           "id": 5,
           "links": [],
           "title": "Spans grouped by name",
@@ -458,7 +458,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until kagent emits OTLP traces via the node-local otel-collector. Trigger an agent run (e.g. via the kagent UI or API) to populate. TraceQL \"no data\" here means no spans matching the filter currently exist in Tempo.",
+          "description": "\"No data\" means no spans matching this TraceQL filter currently exist in Tempo. Trigger an agent run (via the kagent UI or API) to emit OTLP traces.",
           "id": 6,
           "links": [],
           "title": "Spans grouped by k8s pod",

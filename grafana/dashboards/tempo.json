@@ -333,7 +333,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until Tempo's distributor receives OTLP push traffic — the histogram series for the OTLP push route is only created on first request. Trigger kagent activity to populate.",
+          "description": "The histogram series for each ingestion route is created on its first request. \"No data\" means Tempo's distributor has not yet processed an OTLP push request since startup.",
           "id": 4,
           "links": [],
           "title": "Distributor Push Error %",

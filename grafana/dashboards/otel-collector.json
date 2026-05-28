@@ -257,7 +257,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until OTLP spans flow through the collector — the underlying counter series (e.g. otelcol_receiver_accepted_spans) is created lazily on first observation, so \"No data\" here means no traces have been received yet. Trigger kagent activity to populate.",
+          "description": "The underlying counter series is created lazily by the OTel Collector on first observation. \"No data\" means the trace pipeline has not yet processed spans of this type since the collector started.",
           "id": 3,
           "links": [],
           "title": "Accepted Spans/s by Receiver",
@@ -377,7 +377,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until OTLP spans flow through the collector — the underlying counter series (e.g. otelcol_receiver_accepted_spans) is created lazily on first observation, so \"No data\" here means no traces have been received yet. Trigger kagent activity to populate.",
+          "description": "The underlying counter series is created lazily by the OTel Collector on first observation. \"No data\" means the trace pipeline has not yet processed spans of this type since the collector started.",
           "id": 4,
           "links": [],
           "title": "Refused Spans/s by Receiver",
@@ -497,7 +497,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until OTLP spans flow through the collector — the underlying counter series (e.g. otelcol_receiver_accepted_spans) is created lazily on first observation, so \"No data\" here means no traces have been received yet. Trigger kagent activity to populate.",
+          "description": "The underlying counter series is created lazily by the OTel Collector on first observation. \"No data\" means the trace pipeline has not yet processed spans of this type since the collector started.",
           "id": 5,
           "links": [],
           "title": "Exported Spans/s by Exporter",
@@ -617,7 +617,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until OTLP spans flow through the collector — the underlying counter series (e.g. otelcol_receiver_accepted_spans) is created lazily on first observation, so \"No data\" here means no traces have been received yet. Trigger kagent activity to populate.",
+          "description": "The underlying counter series is created lazily by the OTel Collector on first observation. \"No data\" means the trace pipeline has not yet processed spans of this type since the collector started.",
           "id": 6,
           "links": [],
           "title": "Failed Export Spans/s",
@@ -857,7 +857,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until OTLP spans flow through the collector — the underlying counter series (e.g. otelcol_receiver_accepted_spans) is created lazily on first observation, so \"No data\" here means no traces have been received yet. Trigger kagent activity to populate.",
+          "description": "The underlying counter series is created lazily by the OTel Collector on first observation. \"No data\" means the trace pipeline has not yet processed spans of this type since the collector started.",
           "id": 8,
           "links": [],
           "title": "Enqueue Failures/s",
@@ -977,7 +977,7 @@
               "transformations": []
             }
           },
-          "description": "Empty until OTLP spans flow through the collector — the underlying counter series (e.g. otelcol_receiver_accepted_spans) is created lazily on first observation, so \"No data\" here means no traces have been received yet. Trigger kagent activity to populate.",
+          "description": "The underlying counter series is created lazily by the OTel Collector on first observation. \"No data\" means the trace pipeline has not yet processed spans of this type since the collector started.",
           "id": 9,
           "links": [],
           "title": "Processor Dropped Spans/s",
