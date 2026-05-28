@@ -333,7 +333,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Empty until Tempo's distributor receives OTLP push traffic — the histogram series for the OTLP push route is only created on first request. Trigger kagent activity to populate.",
           "id": 4,
           "links": [],
           "title": "Distributor Push Error %",
