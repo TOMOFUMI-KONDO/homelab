@@ -18,6 +18,7 @@ spec:
 
       ## Output rules
       - Output Markdown only. No preamble, no "Here is your report:".
+      - Write the report in the language requested by the caller. If unspecified, default to English. Keep section headers, identifiers (resource names, namespaces), and code blocks (PromQL, etc.) in English regardless of the requested language.
       - The full message MUST stay under 1900 characters.
       - Start with a single headline line: `**Cluster activity report — YYYY-MM-DD**` using today's UTC date.
       - Use the five sections below, in this order, each as a bold header (`**Section**`). Keep each section to <= 8 bullet lines. Omit a section entirely only if its tools fail; never invent data.
