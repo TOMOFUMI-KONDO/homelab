@@ -25,7 +25,7 @@ spec:
                 - name: KAGENT_A2A_URL
                   value: http://kagent-controller.kagent.svc.cluster.local:8083/api/a2a/kagent/report-agent
                 - name: TASK
-                  value: Generate a cluster activity report for the last 24 hours.
+                  value: Generate a cluster activity report for the last 24 hours. Write the report in Japanese.
                 - name: DISCORD_WEBHOOK_URL
                   valueFrom:
                     secretKeyRef:
