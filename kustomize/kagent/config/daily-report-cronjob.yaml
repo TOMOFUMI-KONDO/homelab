@@ -1,0 +1,110 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-report
+  annotations:
+    ignore-check.kube-linter.io/no-read-only-root-fs: "Runtime `apk add` writes to /lib/apk, /usr/bin, /etc/apk."
+    ignore-check.kube-linter.io/run-as-non-root: "`apk add` requires root."
+spec:
+  schedule: "0 20 * * *"
+  timeZone: Asia/Tokyo
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: report
+              image: alpine:3.20
+              env:
+                - name: KAGENT_A2A_URL
+                  value: http://kagent-controller.kagent.svc.cluster.local:8083/api/a2a/kagent/report-agent
+                - name: TASK
+                  value: Generate a cluster activity report for the last 24 hours.
+                - name: DISCORD_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: discord-webhook-report
+                      key: url
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  apk add --no-cache curl jq ca-certificates >/dev/null
+
+                  MSG_ID=$(cat /proc/sys/kernel/random/uuid)
+                  REQ_ID=$(cat /proc/sys/kernel/random/uuid)
+
+                  REQUEST=$(jq -n \
+                    --arg task "$TASK" \
+                    --arg mid "$MSG_ID" \
+                    --arg rid "$REQ_ID" \
+                    '{
+                      jsonrpc: "2.0",
+                      id: $rid,
+                      method: "message/send",
+                      params: {
+                        message: {
+                          kind: "message",
+                          messageId: $mid,
+                          role: "user",
+                          parts: [{kind: "text", text: $task}]
+                        }
+                      }
+                    }')
+
+                  RESPONSE=$(curl -sS --max-time 540 -X POST \
+                    -H "Content-Type: application/json" \
+                    --data "$REQUEST" \
+                    "$KAGENT_A2A_URL")
+
+                  REPORT=$(printf '%s' "$RESPONSE" | jq -r '
+                    [
+                      (.result.artifacts // [])[]?.parts[]?,
+                      (.result.status.message.parts // [])[]?,
+                      (.result.parts // [])[]?
+                    ]
+                    | map(select(((.kind // .type) == "text") and (.text | type == "string")) | .text)
+                    | join("\n\n")
+                  ')
+
+                  if [ -z "$REPORT" ] || [ "$REPORT" = "null" ]; then
+                    echo "Empty report from agent. Raw response:" >&2
+                    printf '%s\n' "$RESPONSE" >&2
+                    exit 1
+                  fi
+
+                  REPORT=$(printf '%s' "$REPORT" | cut -c1-1900)
+                  PAYLOAD=$(jq -n --arg c "$REPORT" '{content: $c}')
+
+                  HTTP=$(curl -sS -o /tmp/discord.out -w '%{http_code}' -X POST \
+                    -H "Content-Type: application/json" \
+                    --data "$PAYLOAD" \
+                    "$DISCORD_WEBHOOK_URL")
+
+                  if [ "$HTTP" != "204" ] && [ "$HTTP" != "200" ]; then
+                    echo "Discord webhook failed: HTTP $HTTP" >&2
+                    cat /tmp/discord.out >&2
+                    exit 1
+                  fi
+
+                  echo "Posted daily report to Discord (HTTP $HTTP)"
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: false
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi

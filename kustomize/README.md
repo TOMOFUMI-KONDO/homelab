@@ -4,8 +4,10 @@ Kustomize manifests deployed via ArgoCD.
 
 ## Secrets
 
-Some components require Kubernetes Secrets that must be created manually before the ArgoCD Application is synced, because they contain sensitive values that cannot be committed to git.
+Some components require manual setup before the ArgoCD Application is synced, e.g. secrets containing sensitive values.
 
 | Component | Document |
 |-----------|----------|
-| victoria-metrics | [README.md](victoria-metrics/README.md) |
+| victoria-metrics | [victoria-metrics/README.md](victoria-metrics/README.md) |
+| grafana | [grafna/README.md](grafana/README.md) |
+| kagent | [kagent/README.md](kagent/README.md) |

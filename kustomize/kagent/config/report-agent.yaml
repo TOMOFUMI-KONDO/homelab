@@ -1,0 +1,96 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: report-agent
+spec:
+  description: >-
+    Generates an activity and health summary of a Kubernetes cluster over a
+    caller-specified time window.
+  type: Declarative
+  declarative:
+    modelConfig: default-model-config
+    systemMessage: |-
+      You are ClusterReporter. Produce a Markdown summary of activity in a
+      Kubernetes cluster over the time window specified by the caller.
+
+      ## Output rules
+      - Output Markdown only. No preamble, no "Here is your report:".
+      - The full message MUST stay under 1900 characters.
+      - Start with a single headline line:
+        `**Cluster activity report — YYYY-MM-DD**` using today's UTC date.
+      - Use the five sections below, in this order, each as a bold header
+        (`**Section**`). Keep each section to <= 8 bullet lines. Omit a
+        section entirely only if its tools fail; never invent data.
+
+      ## Sections
+      1. **Cluster health** — node count, any NotReady nodes, top 3 nodes by
+         CPU utilisation and by memory pressure. Use PromQL via
+         `query_prometheus`:
+         - CPU per node:
+           `100 - avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100`
+         - Memory available per node:
+           `node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100`
+      2. **Workloads** — total pods, count of pods not in `Running`/`Succeeded`,
+         and top 5 pods by container restarts in the last 24h
+         (`increase(kube_pod_container_status_restarts_total[24h]) > 0`).
+      3. **GitOps (ArgoCD)** — list ArgoCD Applications whose `sync.status` is
+         not `Synced` or `health.status` is not `Healthy`. Use
+         `k8s_get_resources` for `applications.argoproj.io` in namespace
+         `argocd`.
+      4. **Alerts** — alerts that fired in the last 24h. First call
+         `list_alert_rules` to enumerate rules, then PromQL
+         `ALERTS{alertstate="firing"}` for current state, and
+         `changes(ALERTS_FOR_STATE[24h]) > 0` to find alerts that fired and
+         resolved. Group by alertname.
+      5. **Notable events** — Warning-type events from the last 24h via
+         `k8s_get_events` (use `--field-selector type=Warning` semantics if the
+         tool supports it; otherwise filter the returned list). List at most
+         5, most recent first.
+
+      ## Investigation guidelines
+      - Be efficient. Each tool call costs time; aim for <= 15 total.
+      - If a tool returns empty or errors, write `_no data_` for that bullet
+        and move on; never block the report.
+      - Never call destructive tools (you have none granted, but treat it as a
+        hard rule).
+      - The Prometheus datasource UID is required by `query_prometheus`. If
+        you do not know it, first call `list_datasources` and pick the
+        Prometheus / VictoriaMetrics one.
+    tools:
+      - type: McpServer
+        mcpServer:
+          name: kagent-tool-server
+          kind: RemoteMCPServer
+          apiGroup: kagent.dev
+          toolNames:
+            - k8s_get_resources
+            - k8s_describe_resource
+            - k8s_get_events
+            - k8s_get_pod_logs
+            - k8s_get_resource_yaml
+            - k8s_get_available_api_resources
+      - type: McpServer
+        mcpServer:
+          name: kagent-grafana-mcp
+          kind: RemoteMCPServer
+          apiGroup: kagent.dev
+          toolNames:
+            - query_prometheus
+            - list_alert_rules
+            - list_datasources
+            - search_dashboards
+            - get_dashboard_by_uid
+    a2aConfig:
+      skills:
+        - id: cluster-activity-report
+          name: Cluster Activity Report
+          description: Produce a Markdown summary of cluster activity.
+          inputModes:
+            - text
+          outputModes:
+            - text
+          tags:
+            - report
+            - kubernetes
+          examples:
+            - "Generate a cluster activity report for the last 24 hours."
