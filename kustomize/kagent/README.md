@@ -9,7 +9,7 @@ Used by the `daily-report` CronJob to post the agent-generated cluster
 activity summary to Discord.
 
 **Namespace:** `kagent`
-**Required by:** `config/daily-report-cronjob.yaml`
+**Required by:** `config/report-cronjob-daily.yaml`
 
 This webhook should point at a **different channel** than the alert webhook
 (`vm/discord-webhook`), so the report does not get mixed with alert noise.
