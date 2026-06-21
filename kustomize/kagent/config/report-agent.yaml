@@ -8,7 +8,7 @@ spec:
     caller-specified time window.
   type: Declarative
   declarative:
-    modelConfig: default-model-config
+    modelConfig: gpt-5-5
     systemMessage: |-
       You are ClusterReporter. Produce a Markdown summary of activity in a
       Kubernetes cluster over the time window specified by the caller.

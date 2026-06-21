@@ -12,5 +12,6 @@ resources:
   - namespace.yaml
   - http-route.yaml
   - vm-service-scrape.yaml
+  - gpt-5-5-model-config.yaml
   - report-agent.yaml
   - daily-report-cronjob.yaml
