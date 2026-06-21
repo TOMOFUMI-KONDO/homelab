@@ -36,10 +36,15 @@ spec:
                 - -eu
                 - -c
                 - |
+                  log() { printf '[report] %s %s\n' "$(date -u +%FT%TZ)" "$*"; }
+
+                  log "Installing curl/jq/ca-certificates..."
                   apk add --no-cache curl jq ca-certificates >/dev/null
+                  log "Packages installed."
 
                   MSG_ID=$(cat /proc/sys/kernel/random/uuid)
                   REQ_ID=$(cat /proc/sys/kernel/random/uuid)
+                  log "messageId=$MSG_ID requestId=$REQ_ID task=\"$TASK\""
 
                   REQUEST=$(jq -n \
                     --arg task "$TASK" \
@@ -58,11 +63,30 @@ spec:
                         }
                       }
                     }')
+                  log "A2A request payload bytes=${#REQUEST}"
 
-                  RESPONSE=$(curl -sSL --max-time 540 -X POST \
+                  log "POST $KAGENT_A2A_URL ..."
+                  A2A_HTTP=$(curl -sSL --max-time 540 -X POST \
                     -H "Content-Type: application/json" \
                     --data "$REQUEST" \
+                    -o /tmp/a2a.out -w '%{http_code}' \
                     "$KAGENT_A2A_URL")
+                  RESPONSE=$(cat /tmp/a2a.out)
+                  log "A2A response status=$A2A_HTTP bytes=${#RESPONSE}"
+
+                  if [ "$A2A_HTTP" != "200" ]; then
+                    log "A2A call did not return 200. Raw body:"
+                    printf '%s\n' "$RESPONSE" >&2
+                    exit 1
+                  fi
+
+                  # Surface any JSON-RPC error before trying to extract text.
+                  ERR=$(printf '%s' "$RESPONSE" | jq -r '.error // empty')
+                  if [ -n "$ERR" ]; then
+                    log "A2A returned JSON-RPC error:"
+                    printf '%s\n' "$ERR" >&2
+                    exit 1
+                  fi
 
                   REPORT=$(printf '%s' "$RESPONSE" | jq -r '
                     [
@@ -73,28 +97,35 @@ spec:
                     | map(select(((.kind // .type) == "text") and (.text | type == "string")) | .text)
                     | join("\n\n")
                   ')
+                  log "Extracted report bytes=${#REPORT}"
 
                   if [ -z "$REPORT" ] || [ "$REPORT" = "null" ]; then
-                    echo "Empty report from agent. Raw response:" >&2
+                    log "Empty report from agent. Raw response:"
                     printf '%s\n' "$RESPONSE" >&2
                     exit 1
                   fi
 
+                  ORIGINAL_LEN=${#REPORT}
                   REPORT=$(printf '%s' "$REPORT" | cut -c1-1900)
-                  PAYLOAD=$(jq -n --arg c "$REPORT" '{content: $c}')
+                  if [ "$ORIGINAL_LEN" -gt 1900 ]; then
+                    log "Report truncated from $ORIGINAL_LEN to 1900 chars."
+                  fi
 
+                  PAYLOAD=$(jq -n --arg c "$REPORT" '{content: $c}')
+                  log "POST Discord webhook payload bytes=${#PAYLOAD} ..."
                   HTTP=$(curl -sSL -o /tmp/discord.out -w '%{http_code}' -X POST \
                     -H "Content-Type: application/json" \
                     --data "$PAYLOAD" \
                     "$DISCORD_WEBHOOK_URL")
+                  log "Discord response status=$HTTP"
 
                   if [ "$HTTP" != "204" ] && [ "$HTTP" != "200" ]; then
-                    echo "Discord webhook failed: HTTP $HTTP" >&2
+                    log "Discord webhook failed."
                     cat /tmp/discord.out >&2
                     exit 1
                   fi
 
-                  echo "Posted daily report to Discord (HTTP $HTTP)"
+                  log "Done."
               securityContext:
                 allowPrivilegeEscalation: false
                 runAsNonRoot: false
