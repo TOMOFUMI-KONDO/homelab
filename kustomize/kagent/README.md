@@ -3,16 +3,16 @@
 Secrets containing sensitive values are not managed by ArgoCD/Kustomize.
 Create them manually on the cluster before syncing the relevant Application.
 
-## discord-webhook
+## discord-webhook-report
 
-Used by the `daily-report` CronJob to post the agent-generated daily homelab
-summary to Discord.
+Used by the `daily-report` CronJob to post the agent-generated cluster
+activity summary to Discord.
 
 **Namespace:** `kagent`
 **Required by:** `config/daily-report-cronjob.yaml`
 
-This webhook should point at a **different channel** than the alert webhook in
-the `vm` namespace, so the daily digest does not get mixed with alert noise.
+This webhook should point at a **different channel** than the alert webhook
+(`vm/discord-webhook`), so the report does not get mixed with alert noise.
 
 ### How to get the webhook URL
 
@@ -23,7 +23,7 @@ the `vm` namespace, so the daily digest does not get mixed with alert noise.
 ### Create the Secret
 
 ```sh
-kubectl create secret generic discord-webhook \
+kubectl create secret generic discord-webhook-report \
   --namespace kagent \
   --from-literal url='https://discord.com/api/webhooks/<id>/<token>'
 ```
@@ -31,7 +31,7 @@ kubectl create secret generic discord-webhook \
 Verify:
 
 ```sh
-kubectl get secret discord-webhook -n kagent
+kubectl get secret discord-webhook-report -n kagent
 ```
 
 ### Manually trigger the daily report

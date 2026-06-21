@@ -23,13 +23,13 @@ spec:
               image: alpine:3.20
               env:
                 - name: KAGENT_A2A_URL
-                  value: http://kagent-controller.kagent.svc.cluster.local:8083/api/a2a/kagent/daily-report-agent
+                  value: http://kagent-controller.kagent.svc.cluster.local:8083/api/a2a/kagent/report-agent
                 - name: TASK
                   value: Generate a cluster activity report for the last 24 hours.
                 - name: DISCORD_WEBHOOK_URL
                   valueFrom:
                     secretKeyRef:
-                      name: discord-webhook
+                      name: discord-webhook-report
                       key: url
               command:
                 - /bin/sh

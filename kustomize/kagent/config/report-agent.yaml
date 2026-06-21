@@ -1,7 +1,7 @@
 apiVersion: kagent.dev/v1alpha2
 kind: Agent
 metadata:
-  name: daily-report-agent
+  name: report-agent
 spec:
   description: >-
     Generates an activity and health summary of a Kubernetes cluster over a

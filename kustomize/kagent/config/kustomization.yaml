@@ -12,5 +12,5 @@ resources:
   - namespace.yaml
   - http-route.yaml
   - vm-service-scrape.yaml
-  - daily-report-agent.yaml
+  - report-agent.yaml
   - daily-report-cronjob.yaml
