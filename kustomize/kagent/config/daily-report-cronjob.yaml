@@ -59,7 +59,7 @@ spec:
                       }
                     }')
 
-                  RESPONSE=$(curl -sS --max-time 540 -X POST \
+                  RESPONSE=$(curl -sSL --max-time 540 -X POST \
                     -H "Content-Type: application/json" \
                     --data "$REQUEST" \
                     "$KAGENT_A2A_URL")
