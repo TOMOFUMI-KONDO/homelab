@@ -3,10 +3,16 @@ kind: Job
 metadata:
   name: download-ubuntu-2204
 spec:
+  ttlSecondsAfterFinished: 86400
   backoffLimit: 3
   template:
     spec:
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
       containers:
         - name: download
           image: bash:5.3.8-alpine3.23
@@ -14,11 +20,26 @@ spec:
           args:
             - "22.04"
             - "jammy"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
             - name: images
               mountPath: /images
             - name: script
               mountPath: /script
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: images
           persistentVolumeClaim:
@@ -26,17 +47,25 @@ spec:
         - name: script
           configMap:
             name: ubuntu-download-script
-            defaultMode: 0700
+            defaultMode: 448
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-2404
 spec:
+  ttlSecondsAfterFinished: 86400
   backoffLimit: 3
   template:
     spec:
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
       containers:
         - name: download
           image: bash:5.3.8-alpine3.23
@@ -44,11 +73,26 @@ spec:
           args:
             - "24.04"
             - "noble"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
             - name: images
               mountPath: /images
             - name: script
               mountPath: /script
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: images
           persistentVolumeClaim:
@@ -56,4 +100,6 @@ spec:
         - name: script
           configMap:
             name: ubuntu-download-script
-            defaultMode: 0700
+            defaultMode: 448
+        - name: tmp
+          emptyDir: {}
