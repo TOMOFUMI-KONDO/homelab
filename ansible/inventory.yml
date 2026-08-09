@@ -1,4 +1,4 @@
-all:
+k8s:
   children:
     control_plane:
       hosts:
@@ -16,13 +16,7 @@ all:
           ansible_host: 192.168.1.112
         home-k8s-worker03:
           ansible_host: 192.168.1.113
-        home-k8s-worker04:
-          ansible_host: 192.168.1.114
-        home-k8s-worker05:
-          ansible_host: 192.168.1.115
-    hypervisor:
-      hosts:
-        home-hv01:
-          ansible_host: 192.168.1.21
-        home-hv03:
-          ansible_host: 192.168.1.23
+dns:
+  hosts:
+    home-dns:
+      ansible_host: 192.168.1.51
