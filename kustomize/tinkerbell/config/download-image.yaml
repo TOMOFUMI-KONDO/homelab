@@ -26,7 +26,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-noble
+  annotations:
+    # Script runs `apk add pigz qemu-img` at startup, which requires root and a writable rootfs.
+    ignore-check.kube-linter.io/run-as-non-root: "entrypoint.sh installs pigz/qemu-img via apk add"
+    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint.sh installs pigz/qemu-img via apk add"
 spec:
+  ttlSecondsAfterFinished: 86400
   template:
     spec:
       containers:
@@ -36,6 +41,13 @@ spec:
           args:
             - "https://cloud-images.ubuntu.com/daily/server/noble/current/noble-server-cloudimg-amd64.img"
             - "/output"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
           volumeMounts:
             - mountPath: /output
               name: hook-artifacts
@@ -48,14 +60,18 @@ spec:
             claimName: tinkerbell-hookos
         - name: configmap-volume
           configMap:
-            defaultMode: 0700
+            defaultMode: 448
             name: download-image
 ---
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-jammy
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "entrypoint.sh installs pigz/qemu-img via apk add"
+    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint.sh installs pigz/qemu-img via apk add"
 spec:
+  ttlSecondsAfterFinished: 86400
   template:
     spec:
       containers:
@@ -65,6 +81,13 @@ spec:
           args:
             - "https://cloud-images.ubuntu.com/daily/server/jammy/current/jammy-server-cloudimg-amd64.img"
             - "/output"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
           volumeMounts:
             - mountPath: /output
               name: hook-artifacts
@@ -77,5 +100,5 @@ spec:
             claimName: tinkerbell-hookos
         - name: configmap-volume
           configMap:
-            defaultMode: 0700
+            defaultMode: 448
             name: download-image
