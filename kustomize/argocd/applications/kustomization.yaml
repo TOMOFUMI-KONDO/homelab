@@ -29,4 +29,5 @@ resources:
   - metallb.yaml
   - os-image-repo.yaml
   - rook.yaml
-  - tinkerbell.yaml
+  # Temporarily unregistered. Re-add this line to bring the stack back.
+  # - tinkerbell.yaml
