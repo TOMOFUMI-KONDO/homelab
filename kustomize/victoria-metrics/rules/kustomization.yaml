@@ -16,3 +16,5 @@ resources:
   - certmanager-rules.yaml
   - coredns-rules.yaml
   - ovn-rules.yaml
+  - otel-collector-rules.yaml
+  - tempo-rules.yaml
