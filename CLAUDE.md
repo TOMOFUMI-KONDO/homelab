@@ -17,20 +17,6 @@ Kubernetes cluster bootstrap automation. Ansible provisions bare-metal nodes and
 1. Ansible phase installs containerd, runc, CNI plugins, kubeadm/kubelet/kubectl. Runs `kubeadm init` on the first control-plane node, then joins remaining nodes.
 2. ArgoCD phase starts once the cluster is up. ArgoCD Applications defined in `kustomize/argocd/applications/` sync all components from this repo's `kustomize/` directory.
 
-### Kustomize component layout
-
-Each component follows a `core/` + `config/` split:
-
-```text
-kustomize/<component>/
-├── core/              # Installation resources (CRDs, operators, base manifests)
-│   └── kustomization.yaml
-└── config/            # Post-install configuration (CRs, policies, scrape configs)
-    └── kustomization.yaml
-```
-
-Both are registered as separate ArgoCD Applications with ServerSideApply, auto-prune, and self-heal enabled.
-
 ### Ansible role structure
 
 ```text
@@ -51,3 +37,19 @@ Component versions are centralized in `ansible/roles/k8s/common/defaults/main.ym
 ### ArgoCD application registry
 
 All ArgoCD Application manifests live in `kustomize/argocd/applications/` and are aggregated via `kustomization.yaml`. Adding a new component means creating its kustomize directory plus an Application YAML and adding it to this kustomization.
+
+### Kustomize component layout
+
+Each component follows a `core/` + `config/` + `scrape/` split:
+
+```text
+kustomize/<component>/
+├── core/              # Installation resources (CRDs, operators, base manifests)
+│   └── kustomization.yaml
+├── config/            # Post-install configuration (CRs, policies)
+│   └── kustomization.yaml
+└── scrape/            # VictoriaMetrics scrape configuration (VMServiceScrape, VMPodScrape)
+    └── kustomization.yaml
+```
+
+A component only carries the directories it needs. Each one is registered as a separate ArgoCD Application with ServerSideApply, auto-prune, and self-heal enabled.
