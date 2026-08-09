@@ -4,18 +4,18 @@
 
 Kubernetes cluster bootstrap automation. Ansible provisions bare-metal nodes and initializes the cluster; Kustomize + ArgoCD handle all post-bootstrap application deployments via GitOps.
 
-- **CNI**: OVN-Kubernetes (kube-proxy is skipped)
-- **Container Runtime**: containerd + runc
-- **Storage**: Rook-Ceph
-- **Observability**: Victoria Metrics + Grafana
-- **Gateway**: Envoy Gateway (Gateway API)
+- CNI: OVN-Kubernetes (kube-proxy is skipped)
+- Container Runtime: containerd + runc
+- Storage: Rook-Ceph
+- Observability: Victoria Metrics + Grafana
+- Gateway: Envoy Gateway (Gateway API)
 
 ## Architecture
 
 ### Two-phase deployment
 
-1. **Ansible phase**: Installs containerd, runc, CNI plugins, kubeadm/kubelet/kubectl. Runs `kubeadm init` on the first control-plane node, then joins remaining nodes.
-2. **ArgoCD phase**: Once the cluster is up, ArgoCD Applications (defined in `kustomize/argocd/applications/`) sync all components from this repo's `kustomize/` directory.
+1. Ansible phase installs containerd, runc, CNI plugins, kubeadm/kubelet/kubectl. Runs `kubeadm init` on the first control-plane node, then joins remaining nodes.
+2. ArgoCD phase starts once the cluster is up. ArgoCD Applications defined in `kustomize/argocd/applications/` sync all components from this repo's `kustomize/` directory.
 
 ### Kustomize component layout
 
@@ -35,15 +35,18 @@ Both are registered as separate ArgoCD Applications with ServerSideApply, auto-p
 
 ```text
 ansible/roles/
-├── common/              # Shared node setup (packages, runtime, kernel modules)
-├── cluster_bootstrap/   # kubeadm init + Helm + OVN-Kubernetes
-├── control_plane_join/  # kubeadm join for control-plane nodes
-├── worker_join/         # kubeadm join for worker nodes
-├── cert/                # CA and server certificate generation (not used)
-└── ceph_setup/          # Rook-Ceph disk preparation
+├── cert/                    # CA and server certificate generation (not used)
+└── k8s/
+    ├── common/              # Shared node setup (packages, runtime, kernel modules)
+    ├── cluster_bootstrap/   # kubeadm init + Helm + OVN-Kubernetes
+    ├── control_plane_join/  # kubeadm join for control-plane nodes
+    ├── worker_join/         # kubeadm join for worker nodes
+    └── ceph_setup/          # Rook-Ceph disk preparation
 ```
 
-Component versions are centralized in `ansible/roles/common/defaults/main.yml`.
+`roles_path` in `ansible.cfg` at the repository root lists both `./ansible/roles` and `./ansible/roles/k8s`, so playbooks reference every role by its bare name regardless of the subdirectory. Relative paths resolve against the working directory, so run `ansible-playbook` from the repository root.
+
+Component versions are centralized in `ansible/roles/k8s/common/defaults/main.yml`.
 
 ### ArgoCD application registry
 

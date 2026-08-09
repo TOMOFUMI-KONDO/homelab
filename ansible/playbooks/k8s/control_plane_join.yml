@@ -1,8 +1,9 @@
-- hosts: control_plane
+- name: Control Plane Join
+  hosts: control_plane
   become: true
   roles:
     - role: common
 
     - role: control_plane_join
       tags:
-        - join
+        - control_plane_join

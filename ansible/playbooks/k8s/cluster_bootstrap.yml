@@ -1,8 +1,9 @@
-- hosts: control_plane[0]
+- name: Cluster Bootstrap
+  hosts: control_plane[0]
   become: true
   roles:
     - role: common
 
     - role: cluster_bootstrap
       tags:
-        - bootstrap
+        - cluster_bootstrap

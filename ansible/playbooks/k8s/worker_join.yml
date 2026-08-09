@@ -1,4 +1,5 @@
-- hosts:
+- name: Worker Join
+  hosts:
     - control_plane[0]
     - worker
   become: true
@@ -8,8 +9,8 @@
     - role: ceph_setup
       when: "'worker' in group_names"
       tags:
-        - ceph
+        - ceph_setup
 
     - role: worker_join
       tags:
-        - join
+        - worker_join
