@@ -1,0 +1,20 @@
+options {
+    directory "/var/cache/bind";
+
+    // Forwarders
+    forwarders {
+        1.1.1.1;
+        1.0.0.1;
+    };
+
+    // Allow queries from
+    allow-query {
+        127.0.0.1;
+        {{ local_network }};
+    };
+
+    // Basic settings
+    recursion yes;
+    dnssec-validation auto;
+    listen-on-v6 { any; };
+};

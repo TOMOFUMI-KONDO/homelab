@@ -1,0 +1,34 @@
+$TTL 300
+@  IN  SOA  ns.{{ domain_name }}. admin.{{ domain_name }}. (
+  2025091021      ; Serial
+  3600            ; Refresh
+  900             ; Retry
+  604800          ; Expire
+  300             ; Negative Cache TTL
+)
+
+; Name servers
+@   IN  NS  ns.{{ domain_name }}.
+ns  IN  A    {{ ansible_host }}
+
+; PVE
+{% for host in pve_hosts %}
+{{ host['hostname'] }}  IN  A   {{ host['address'] }}
+{% endfor %}
+
+; Kubernetes control plane nodes
+{% for host in kube_hosts %}
+kube  IN  A  {{ host }}
+{% endfor %}
+
+; Gateway address
+gateway          IN  A      {{ gateway_ip }}
+argocd           IN  CNAME  gateway.{{ domain_name }}.
+vm-single        IN  CNAME  gateway.{{ domain_name }}.
+vm-agent         IN  CNAME  gateway.{{ domain_name }}.
+vm-alert         IN  CNAME  gateway.{{ domain_name }}.
+vm-alertmanager  IN  CNAME  gateway.{{ domain_name }}.
+grafana          IN  CNAME  gateway.{{ domain_name }}.
+images           IN  CNAME  gateway.{{ domain_name }}.
+kagent           IN  CNAME  gateway.{{ domain_name }}.
+grafana-mcp      IN  CNAME  gateway.{{ domain_name }}.

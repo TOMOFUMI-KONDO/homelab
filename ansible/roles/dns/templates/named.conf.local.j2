@@ -1,0 +1,8 @@
+//
+// Local zone configuration
+//
+
+zone "{{ domain_name }}" {
+    type master;
+    file "/etc/bind/db.{{ domain_name }}";
+};

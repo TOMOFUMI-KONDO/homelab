@@ -1,0 +1,7 @@
+- name: Setup DNS Servers
+  hosts: dns
+  become: true
+  roles:
+    - role: dns
+      tags:
+        - dns

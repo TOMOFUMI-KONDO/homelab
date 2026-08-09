@@ -1,0 +1,14 @@
+domain_name: home.tomokon.net
+local_network: 192.168.1.0/24
+pve_hosts:
+  - hostname: pve01
+    address: 192.168.1.12
+  - hostname: pve02
+    address: 192.168.1.13
+  - hostname: pve03
+    address: 192.168.1.14
+kube_hosts:
+  - 192.168.1.101
+  - 192.168.1.102
+  - 192.168.1.103
+gateway_ip: 192.168.1.151
