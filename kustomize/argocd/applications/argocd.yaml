@@ -39,3 +39,24 @@ spec:
     automated:
       prune: true
       selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-scrape
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    targetRevision: main
+    path: kustomize/argocd/scrape
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

@@ -11,7 +11,6 @@ labels:
 resources:
   - namespace.yaml
   - http-route.yaml
-  - vm-service-scrape.yaml
   - model-config-gpt5-5.yaml
   - report-agent.yaml
   - report-cronjob-daily.yaml

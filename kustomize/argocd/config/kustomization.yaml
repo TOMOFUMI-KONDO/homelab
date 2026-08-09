@@ -11,4 +11,3 @@ labels:
 
 resources:
   - http-route.yaml
-  - vm-service-scrape-metrics.yaml
