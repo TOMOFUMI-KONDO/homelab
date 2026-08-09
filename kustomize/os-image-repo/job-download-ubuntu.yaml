@@ -47,7 +47,9 @@ spec:
         - name: script
           configMap:
             name: ubuntu-download-script
-            defaultMode: 448
+            # 0550. kubelet chowns the file to root:fsGroup, so the execute bit
+            # has to be on the group for the uid 101 container to run it.
+            defaultMode: 360
         - name: tmp
           emptyDir: {}
 ---
@@ -100,6 +102,8 @@ spec:
         - name: script
           configMap:
             name: ubuntu-download-script
-            defaultMode: 448
+            # 0550. kubelet chowns the file to root:fsGroup, so the execute bit
+            # has to be on the group for the uid 101 container to run it.
+            defaultMode: 360
         - name: tmp
           emptyDir: {}
