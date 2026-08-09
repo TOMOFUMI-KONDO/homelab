@@ -5,9 +5,8 @@ namespace: kube-system
 
 labels:
   - pairs:
-      app.kubernetes.io/name: kube-state-metrics
+      app.kubernetes.io/part-of: kube-state-metrics
       app.kubernetes.io/managed-by: kustomize
 
 resources:
-  - core
-  - vm-service-scrapes.yaml
+  - vm-service-scrape.yaml
