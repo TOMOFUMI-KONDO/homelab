@@ -80,7 +80,12 @@ A component only carries the directories it needs. Exceptions to this layout:
 - `grafana` and `os-image-repo` are flat, with a single `kustomization.yaml` at the component root
 - `kubevirt/examples` is not registered as an Application
 
-`core/` typically references upstream manifests by remote URL with a pinned version, plus local patches. No kustomization uses `helmCharts`.
+Upstream software is installed in one of two ways:
+
+- Kustomize: `core/` references upstream manifests by remote URL with a pinned version, plus local patches
+- Helm: the Application itself sets `chart` and `targetRevision`, with values inlined in `helm.values`. The component has no `core/` directory, so check the Application YAML before looking for one. envoy-gateway, kagent, node-exporter, otel-collector and tempo use this
+
+No kustomization uses `helmCharts`.
 
 ### Grafana dashboards
 
