@@ -4,13 +4,13 @@
     - worker
   become: true
   roles:
-    - role: common
+    - role: k8s_common
 
-    - role: ceph_setup
+    - role: k8s_ceph_setup
       when: "'worker' in group_names"
       tags:
         - ceph_setup
 
-    - role: worker_join
+    - role: k8s_worker_join
       tags:
         - worker_join

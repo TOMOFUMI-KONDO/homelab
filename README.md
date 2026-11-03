@@ -28,9 +28,9 @@ Run every command from the repository root.
 2. Bootstrap the cluster and join the nodes
 
    ```sh
-   ansible-playbook -i ansible/inventory.yml ansible/playbooks/k8s/cluster_bootstrap.yml
-   ansible-playbook -i ansible/inventory.yml ansible/playbooks/k8s/control_plane_join.yml
-   ansible-playbook -i ansible/inventory.yml ansible/playbooks/k8s/worker_join.yml
+   ansible-playbook -i ansible/inventory.yml ansible/k8s_cluster_bootstrap.yml
+   ansible-playbook -i ansible/inventory.yml ansible/k8s_control_plane_join.yml
+   ansible-playbook -i ansible/inventory.yml ansible/k8s_worker_join.yml
    ```
 
 3. Install ArgoCD and register the Applications. Ansible does not install ArgoCD, so this first apply is manual

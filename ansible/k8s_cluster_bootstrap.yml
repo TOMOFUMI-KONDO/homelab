@@ -2,8 +2,8 @@
   hosts: control_plane[0]
   become: true
   roles:
-    - role: common
+    - role: k8s_common
 
-    - role: cluster_bootstrap
+    - role: k8s_cluster_bootstrap
       tags:
         - cluster_bootstrap
