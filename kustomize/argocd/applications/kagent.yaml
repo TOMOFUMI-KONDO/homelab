@@ -120,7 +120,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
     path: kustomize/kagent/config
   destination:
@@ -141,7 +141,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
     path: kustomize/kagent/scrape
   destination:

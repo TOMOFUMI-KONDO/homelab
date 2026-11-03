@@ -23,12 +23,12 @@ data:
     apiVersion: provisioning.grafana.app/v0alpha1
     kind: Repository
     metadata:
-      name: kubernetes-bootstrap
+      name: homelab
     spec:
-      title: kubernetes-bootstrap
+      title: homelab
       type: github
       github:
-        url: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+        url: https://github.com/TOMOFUMI-KONDO/homelab.git
         branch: main
         path: grafana/dashboards/
       sync:
