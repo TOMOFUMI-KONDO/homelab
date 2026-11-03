@@ -1,4 +1,4 @@
-# kubernetes-bootstrap
+# homelab
 
 Bootstrap automation for a bare-metal homelab Kubernetes cluster.
 

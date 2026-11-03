@@ -59,7 +59,7 @@ CI runs only kube-linter, on PRs that touch `kustomize/**/*.yaml`. `.kube-linter
 
 All Application manifests live in `kustomize/argocd/applications/` and are aggregated via its `kustomization.yaml`. Adding a component means creating its kustomize directory plus an Application YAML and adding it to this kustomization.
 
-Every Application points at `targetRevision: main` of `github.com/TOMOFUMI-KONDO/kubernetes-bootstrap`. A change reaches the cluster only after the merge to `main`.
+Every Application points at `targetRevision: main` of this repository. A change reaches the cluster only after the merge to `main`.
 
 Each Application uses ServerSideApply with auto-prune and self-heal. The exception is `argocd-applications` itself, which has no `automated` sync policy. Observability components belong to the `observability` AppProject, the rest to `default`.
 
