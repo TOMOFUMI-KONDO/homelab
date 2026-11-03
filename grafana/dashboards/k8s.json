@@ -8459,7 +8459,7 @@
         "title": "Source (GitHub)",
         "tooltip": "View source file in repository",
         "type": "link",
-        "url": "https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap/blob/main/grafana/dashboards/k8s.json"
+        "url": "https://github.com/TOMOFUMI-KONDO/homelab/blob/main/grafana/dashboards/k8s.json"
       },
       {
         "asDropdown": false,
