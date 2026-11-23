@@ -5,7 +5,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
     path: kustomize/argocd/core
   destination:
@@ -26,7 +26,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
     path: kustomize/argocd/config
   destination:
@@ -47,7 +47,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
     path: kustomize/argocd/scrape
   destination:

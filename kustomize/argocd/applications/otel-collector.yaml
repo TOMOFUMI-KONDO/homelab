@@ -64,7 +64,7 @@ metadata:
 spec:
   project: observability
   source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/kubernetes-bootstrap.git
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
     path: kustomize/otel-collector/scrape
   destination:
