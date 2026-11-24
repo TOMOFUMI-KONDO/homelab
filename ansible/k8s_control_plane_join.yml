@@ -1,9 +1,0 @@
-- name: Control Plane Join
-  hosts: control_plane
-  become: true
-  roles:
-    - role: k8s_common
-
-    - role: k8s_control_plane_join
-      tags:
-        - control_plane_join
