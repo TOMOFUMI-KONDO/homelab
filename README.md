@@ -2,9 +2,17 @@
 
 Bootstrap automation for a bare-metal homelab Kubernetes cluster.
 
-- `ansible/`: provisions the nodes and initializes the cluster with kubeadm
-- `kustomize/`: manifests for every post-bootstrap component, synced by ArgoCD
-- `grafana/dashboards/`: Grafana dashboards, pulled by Grafana Git Sync
+- `ansible/`: provisions the nodes and initializes the cluster with kubeadm. See [ansible/README.md](ansible/README.md)
+- `kustomize/`: manifests for every post-bootstrap component, synced by ArgoCD. See [kustomize/README.md](kustomize/README.md)
+- `grafana/dashboards/`: Grafana dashboards, pulled by Grafana Git Sync. See [kustomize/grafana/README.md](kustomize/grafana/README.md#dashboards)
+
+## Tech Stack
+
+- CNI: OVN-Kubernetes, with kube-proxy skipped
+- Container Runtime: containerd + runc
+- Storage: Rook-Ceph
+- Observability: Victoria Metrics + Grafana
+- Gateway: Envoy Gateway (Gateway API)
 
 ## Usage
 
@@ -25,11 +33,24 @@ Run every command from the repository root.
    ansible-playbook -i ansible/inventory.yml ansible/playbooks/k8s/worker_join.yml
    ```
 
-3. Install ArgoCD and register the Applications
+3. Install ArgoCD and register the Applications. Ansible does not install ArgoCD, so this first apply is manual
 
    ```sh
    kubectl apply --server-side -k kustomize/argocd/core
    kubectl apply --server-side -k kustomize/argocd/applications
    ```
 
-4. Create the Secrets listed in [kustomize/README.md](kustomize/README.md)
+4. Create the Secrets listed in [kustomize/README.md](kustomize/README.md#secrets)
+
+## Development
+
+```sh
+# Lint
+ansible-lint
+kube-linter lint kustomize
+
+# Render one kustomization to check its output
+kubectl kustomize kustomize/<component>/<dir>
+```
+
+CI runs only kube-linter, on PRs that touch `kustomize/**/*.yaml`. `.kube-linter.yaml` skips every `core/` directory because it holds upstream manifests.

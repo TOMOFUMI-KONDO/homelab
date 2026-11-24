@@ -1,5 +1,9 @@
 # Grafana
 
+## Dashboards
+
+Dashboards in `grafana/dashboards/` at the repository root are not deployed by Kustomize. Grafana Git Sync pulls them from `main` of this repository, configured in `git-sync-configmap.yaml`.
+
 ## Prerequisites
 
 ### Git Sync
