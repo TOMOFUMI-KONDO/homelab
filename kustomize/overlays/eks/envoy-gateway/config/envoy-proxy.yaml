@@ -1,0 +1,16 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: envoy-proxy
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        annotations:
+          # EKS Auto Mode creates an internal NLB unless the scheme is set.
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+
+        # loadBalancerSourceRanges is patched in by hand to keep the home IP out of Git.
+        # ArgoCD leaves it alone because Server-Side Apply only manages the fields listed here.
+        # See ../../../../../README.md

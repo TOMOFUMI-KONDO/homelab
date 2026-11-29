@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: gateway-system
+
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+
+resources:
+  - ../../../../base/envoy-gateway/config
+  - envoy-proxy.yaml
+
+patches:
+  - target:
+      kind: Gateway
+      name: envoy-http
+    patch: |-
+      - op: add
+        path: /spec/listeners/0/hostname
+        value: "*.eks.tomokon.net"
+
+  - target:
+      kind: GatewayClass
+      name: envoy
+    patch: |-
+      - op: add
+        path: /spec/parametersRef
+        value:
+          group: gateway.envoyproxy.io
+          kind: EnvoyProxy
+          name: envoy-proxy
+          namespace: gateway-system

@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../base/kubevirt/core
+
+# virt-handler needs /dev/kvm, which only the .metal managed node group provides.
+# The label and taint match the node group in terraform/eks.
+patches:
+  - target:
+      kind: KubeVirt
+      name: kubevirt
+    patch: |-
+      - op: add
+        path: /spec/workloads
+        value:
+          nodePlacement:
+            nodeSelector:
+              tomokon.net/kubevirt-metal: "true"
+            tolerations:
+              - key: tomokon.net/kubevirt-metal
+                operator: Equal
+                value: "true"
+                effect: NoSchedule
