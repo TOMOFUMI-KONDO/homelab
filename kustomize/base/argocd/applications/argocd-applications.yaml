@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-applications
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
+    targetRevision: main
+    path: kustomize/base/argocd/applications
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

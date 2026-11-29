@@ -1,16 +1,18 @@
 # kustomize
 
-Kustomize manifests deployed via ArgoCD.
+Kustomize manifests deployed via ArgoCD to two clusters: the bare-metal homelab and AWS EKS.
 
-## ArgoCD Application Registry
+## Layout
 
-All Application manifests live in `argocd/applications/` and are aggregated via its `kustomization.yaml`. The `argocd-applications` Application syncs this directory. Adding a component means creating its kustomize directory plus an Application YAML and adding it to this kustomization.
+```text
+kustomize/
+├── base/<component>/<dir>/          # Manifests shared by every cluster
+└── overlays/
+    ├── homelab/<component>/<dir>/   # Homelab-only components and patches
+    └── eks/<component>/<dir>/       # EKS-only components and patches
+```
 
-Every Application points at `targetRevision: main` of this repository. A change reaches the cluster only after the merge to `main`.
-
-Each Application uses ServerSideApply with auto-prune and self-heal. The exception is `argocd-applications` itself, which has no `automated` sync policy. Observability components belong to the `observability` AppProject, the rest to `default`.
-
-## Component Layout
+### Component Layout
 
 Most components split into directories, and each directory is registered as its own Application:
 
@@ -21,25 +23,33 @@ Most components split into directories, and each directory is registered as its 
 └── scrape/   # VictoriaMetrics scrape configuration (VMServiceScrape, VMPodScrape)
 ```
 
-A component only carries the directories it needs. Exceptions to this layout:
-
-- `victoria-metrics` adds `alert/` and `rules/`
-- `grafana` and `os-image-repo` are flat, with a single `kustomization.yaml` at the component root
-- `kubevirt/examples` is not registered as an Application
-
 Upstream software is installed in one of two ways:
 
 - Kustomize: `core/` references upstream manifests by remote URL with a pinned version, plus local patches
-- Helm: the Application itself sets `chart` and `targetRevision`, with values inlined in `helm.values`. The component has no `core/` directory, so check the Application YAML before looking for one. envoy-gateway, kagent, node-exporter, otel-collector and tempo use this
+- Helm: the Application itself sets `chart` and `targetRevision`, with values inlined in `helm.values`. The component has no `core/` directory, so check the Application YAML before looking for one
 
 No kustomization uses `helmCharts`.
 
+## ArgoCD Application Registry
+
+Each cluster runs its own ArgoCD and syncs its own registry:
+
+- `base/argocd/applications/`: Applications shared by both clusters. Their paths point at `base/`
+- `overlays/<cluster>/argocd/applications/`: takes the base registry as a resource, adds the cluster-only Applications and patches `spec.source.path` of every Application that has an overlay
+
+The `argocd-applications` Application syncs the registry of its own cluster. Adding a component means creating its kustomize directory plus an Application YAML and adding it to the right registry's `kustomization.yaml`. Keep Application names identical across clusters.
+
+Every Application points at `targetRevision: main` of this repository. A change reaches the clusters only after the merge to `main`.
+
+Each Application uses ServerSideApply with auto-prune and self-heal. The exception is `argocd-applications` itself, which has no `automated` sync policy. Observability components belong to the `observability` AppProject, the rest to `default`.
+
 ## Secrets
 
-Some components require manual setup before the ArgoCD Application is synced, e.g. secrets containing sensitive values. These Secrets are created by hand with `kubectl` and are not in this repository.
+Some components require manual setup before the ArgoCD Application is synced, e.g. secrets containing sensitive values. These Secrets are created by hand with `kubectl` in every cluster and are not in this repository.
 
 | Component | Document |
 | ----------- | ---------- |
-| victoria-metrics | [victoria-metrics/README.md](victoria-metrics/README.md) |
-| grafana | [grafana/README.md](grafana/README.md) |
-| kagent | [kagent/README.md](kagent/README.md) |
+| cert-manager | [base/cert-manager/README.md](base/cert-manager/README.md) |
+| victoria-metrics | [base/victoria-metrics/README.md](base/victoria-metrics/README.md) |
+| grafana | [base/grafana/README.md](base/grafana/README.md) |
+| kagent | [base/kagent/README.md](base/kagent/README.md) |

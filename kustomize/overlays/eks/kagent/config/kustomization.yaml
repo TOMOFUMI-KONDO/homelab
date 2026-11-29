@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../base/kagent/config
+
+patches:
+  - target:
+      kind: HTTPRoute
+      name: kagent-ui
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - kagent.eks.tomokon.net
+
+  - target:
+      kind: HTTPRoute
+      name: grafana-mcp
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - grafana-mcp.eks.tomokon.net

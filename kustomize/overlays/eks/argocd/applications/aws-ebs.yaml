@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-ebs-config
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
+    targetRevision: main
+    path: kustomize/overlays/eks/aws-ebs/config
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

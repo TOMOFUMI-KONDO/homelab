@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../base/victoria-metrics/alert
+
+patches:
+  - target:
+      kind: HTTPRoute
+      name: vm-alert
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - vm-alert.eks.tomokon.net
+
+  - target:
+      kind: HTTPRoute
+      name: vm-alertmanager
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - vm-alertmanager.eks.tomokon.net
+
+  - target:
+      kind: VMAlert
+      name: vm-alert
+    patch: |-
+      - op: add
+        path: /spec/extraArgs
+        value:
+          external.url: https://vm-alert.eks.tomokon.net
+
+  - target:
+      kind: VMAlertmanager
+      name: vm-alertmanager
+    patch: |-
+      - op: add
+        path: /spec/externalURL
+        value: https://vm-alertmanager.eks.tomokon.net
