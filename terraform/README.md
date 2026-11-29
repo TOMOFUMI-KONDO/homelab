@@ -58,7 +58,7 @@ Run every command from the repository root.
 ### Prerequisites
 
 - AWS CLI with credentials
-- Terraform 1.10.0 or later, for the S3 native state lock
+- Terraform 1.17 or a later 1.x
 - kubectl
 
 ### Create the State Bucket
