@@ -1,0 +1,92 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: argocd
+
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+
+resources:
+  - ../../../../base/argocd/applications
+
+  - metallb.yaml
+  - os-image-repo.yaml
+  - rook.yaml
+  # Temporarily unregistered. Re-add this line to bring the stack back.
+  # - tinkerbell.yaml
+
+patches:
+  - target:
+      kind: Application
+      name: argocd-applications
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/argocd/applications
+
+  - target:
+      kind: Application
+      name: argocd-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/argocd/config
+
+  - target:
+      kind: Application
+      name: envoy-gateway-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/envoy-gateway/config
+
+  - target:
+      kind: Application
+      name: grafana
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/grafana
+
+  - target:
+      kind: Application
+      name: kagent-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/kagent/config
+
+  - target:
+      kind: Application
+      name: tempo-core
+    patch: |-
+      - op: add
+        path: /spec/source/helm/parameters
+        value:
+          - name: persistence.storageClassName
+            value: rook-ceph-block
+
+  - target:
+      kind: Application
+      name: victoria-metrics-scrape
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/victoria-metrics/scrape
+
+  - target:
+      kind: Application
+      name: victoria-metrics-alert
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/victoria-metrics/alert
+
+  - target:
+      kind: Application
+      name: victoria-metrics-rules
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/homelab/victoria-metrics/rules

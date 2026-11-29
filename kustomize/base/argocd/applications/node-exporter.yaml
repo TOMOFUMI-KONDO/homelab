@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: node-exporter
+spec:
+  project: observability
+  source:
+    chart: prometheus-node-exporter
+    repoURL: ghcr.io/prometheus-community/charts
+    targetRevision: 4.48.0
+    helm:
+      values: |
+        tolerations:
+          - effect: NoSchedule
+            operator: Exists
+          - effect: NoExecute
+            operator: Exists
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: node-exporter
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: node-exporter-scrape
+spec:
+  project: observability
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
+    targetRevision: main
+    path: kustomize/base/node-exporter/scrape
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: node-exporter
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

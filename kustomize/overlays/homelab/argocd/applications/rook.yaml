@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rook-core
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
+    targetRevision: main
+    path: kustomize/overlays/homelab/rook/core
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rook-ceph
+  syncPolicy:
+    # ServerSideApply is intentionally not used here because it converts
+    # empty objects (e.g. cephfs: {}) to null, which fails CRD validation.
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rook-config
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
+    targetRevision: main
+    path: kustomize/overlays/homelab/rook/config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rook-ceph
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true
