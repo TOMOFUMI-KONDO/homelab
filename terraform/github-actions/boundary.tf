@@ -1,5 +1,7 @@
 # The ceiling of every IAM role that eks/ creates. It allows only the services and IAM actions used
 # by the AWS managed policies that the EKS module attaches, whatever policy a role gets.
+# The check flags any allowed iam:PassRole and ignores the iam:PassedToService condition below.
+#trivy:ignore:AWS-0342
 data "aws_iam_policy_document" "eks_boundary" {
   statement {
     sid = "EksServices"
@@ -25,9 +27,20 @@ data "aws_iam_policy_document" "eks_boundary" {
     actions = [
       "iam:AddRoleToInstanceProfile",
       "iam:CreateServiceLinkedRole",
-      "iam:PassRole",
     ]
     resources = ["*"]
+  }
+
+  statement {
+    sid       = "EksPassRole"
+    actions   = ["iam:PassRole"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ec2.amazonaws.com"]
+    }
   }
 }
 
