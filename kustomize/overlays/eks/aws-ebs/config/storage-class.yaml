@@ -17,3 +17,4 @@ allowedTopologies:
 parameters:
   type: gp3
   encrypted: "true"
+  tagSpecification_1: Project=homelab
