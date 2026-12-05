@@ -3,6 +3,7 @@
 Bootstrap automation for a homelab Kubernetes platform with two deploy targets: a bare-metal cluster at home and an AWS EKS cluster.
 
 - `ansible/`: provisions the homelab nodes and initializes the cluster with kubeadm. See [ansible/README.md](ansible/README.md)
+- `terraform/github-actions/`: creates the IAM roles that the Terraform CI uses. See [terraform/README.md](terraform/README.md#ci-iam-roles)
 - `terraform/eks/`: creates the EKS cluster. See [terraform/README.md](terraform/README.md)
 - `kustomize/`: manifests for every post-bootstrap component, synced by ArgoCD. See [kustomize/README.md](kustomize/README.md)
 - `grafana/dashboards/`: Grafana dashboards, pulled by Grafana Git Sync. See [kustomize/base/grafana/README.md](kustomize/base/grafana/README.md#dashboards)
@@ -60,14 +61,14 @@ Run every command from the repository root.
 
 3. Create the Secrets listed in [kustomize/README.md](kustomize/README.md#secrets)
 
-4. Allow only the home network to reach the NLB. No route has authentication, and the NLB accepts `0.0.0.0/0` until this patch. The IP stays out of Git, so patch it by hand, and again whenever the home IP changes
+4. Allow only the allowed source CIDRs to reach the NLB. No route has authentication, and the NLB accepts `0.0.0.0/0` until this patch. The CIDRs stay out of Git, so patch them by hand, and again whenever they change
 
    ```sh
    kubectl patch envoyproxy envoy-proxy -n gateway-system --type=merge -p \
-     '{"spec":{"provider":{"kubernetes":{"envoyService":{"loadBalancerSourceRanges":["<home-ip>/32"]}}}}}'
+     '{"spec":{"provider":{"kubernetes":{"envoyService":{"loadBalancerSourceRanges":["<cidr>", "<cidr>"]}}}}}'
    ```
 
-   Check that the inbound rules of the NLB security group allow only that CIDR on port 443
+   Check that the inbound rules of the NLB security group allow only those CIDRs on port 443
 
 5. Point `*.eks.tomokon.net` at the NLB. Envoy Gateway creates the NLB for the `envoy-http` Gateway. Read its hostname:
 
@@ -93,4 +94,6 @@ kubectl kustomize kustomize/base/<component>/<dir>
 kubectl kustomize kustomize/overlays/<cluster>/<component>/<dir>
 ```
 
-CI runs only kube-linter, on PRs that touch `kustomize/**/*.yaml`. `.kube-linter.yaml` skips every `core/` directory because it holds upstream manifests.
+CI runs kube-linter on PRs that touch `kustomize/**/*.yaml`. `.kube-linter.yaml` skips every `core/` directory because it holds upstream manifests.
+
+CI also plans `terraform/eks/` on PRs that touch it, and applies it on pushes to `main`. See [terraform/README.md](terraform/README.md#cicd).

@@ -1,6 +1,6 @@
 # terraform
 
-Terraform for the AWS deploy target. `eks/` is the only root module.
+Terraform for the AWS deploy target, in two root modules.
 
 ## Design
 
@@ -12,11 +12,46 @@ Terraform for the AWS deploy target. `eks/` is the only root module.
 - An EKS cluster in [Auto Mode](https://docs.aws.amazon.com/eks/latest/userguide/automode.html) with the `general-purpose` and `system` node pools
 - A managed node group `kubevirt-metal` of spot `.metal` instances for KubeVirt, kept at 0 nodes
 
+`github-actions/` creates the IAM roles that CI uses. See [CI IAM Roles](#ci-iam-roles).
+
 ### State
 
 The S3 backend stores the state in the `tomokon-homelab-tfstate` bucket and locks it with the S3 native lockfile. The bucket cannot be managed by the state it holds, so create it by hand. See [Create the State Bucket](#create-the-state-bucket).
 
 See [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3) for the lockfile and the required permissions.
+
+### CI/CD
+
+Two workflows in `.github/workflows/` run `eks/` on changes to `terraform/eks/**` and to their own file. A pull request that changes the apply workflow also runs the plan, since its merge applies:
+
+| Workflow | Event | Steps | IAM role |
+| --- | --- | --- | --- |
+| `terraform-plan.yml` | Pull request | `fmt -check`, `validate`, `plan` into the job summary | `homelab-terraform-plan` |
+| `terraform-apply.yml` | Push to `main` | `apply -auto-approve` | `homelab-terraform-apply` |
+
+The plan role can only read the `eks/` state and resources, so the plan runs with `-lock=false`. See [CI IAM Roles](#ci-iam-roles).
+
+> [!WARNING]
+> Every merge that touches `terraform/eks/` applies, even while the cluster is torn down. The merge recreates the cluster and the billing starts again. See [Cost](#cost).
+
+### CI IAM Roles
+
+`github-actions/` creates the `homelab-terraform-plan` and `homelab-terraform-apply` roles and the `homelab-eks-boundary` [permissions boundary](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html). It holds them in a state of its own and is applied manually by an AWS account administrator. In the `eks/` state, a teardown would destroy the roles, and the apply role could rewrite its own trust policy. See [Create the GitHub Actions Roles](#create-the-github-actions-roles).
+
+The workflows assume the roles through [GitHub OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws). The trust policy pins each role to one event, so a pull request cannot assume the apply role. The plan role can only read the `eks/` state and resources. The apply role can also write them.
+
+The policies grant only the actions that `eks/` needs, and narrow their resources where that restricts anything.
+
+> [!IMPORTANT]
+> A change in `eks/` that adds a resource type needs a matching change in `github-actions/`.
+
+`eks/` sets the boundary on every IAM role it creates. The apply role can create, change and delete only roles under this boundary, and cannot change the boundary itself. It cannot give itself more permissions, and a role it creates cannot use more than the services that the EKS managed policies need.
+
+### Cluster Access
+
+`eks/` creates the `homelab-cluster-admin` IAM role and grants it `AmazonEKSClusterAdminPolicy` through an [access entry](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html). Any principal in the account that is allowed `sts:AssumeRole` on the role can assume it. The module's creator admin entry stays off. The apply role uses only the AWS API and needs no cluster access, and the entry would follow whichever identity runs `apply`.
+
+The public endpoint accepts only the `allowed_source_cidrs` variable. The CIDRs stay out of Git, so CI reads them from the `ALLOWED_SOURCE_CIDRS` repository secret, and the variable is sensitive so that the plan in the job summary hides them. See [Update the Allowed Source CIDRs](#update-the-allowed-source-cidrs).
 
 ### KubeVirt Metal Node
 
@@ -78,21 +113,64 @@ aws s3api put-public-access-block \
   --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 ```
 
+### Create the GitHub Actions Roles
+
+1. Create the OIDC provider if the account has none for `token.actions.githubusercontent.com`
+
+   ```sh
+   aws iam create-open-id-connect-provider \
+     --url https://token.actions.githubusercontent.com \
+     --client-id-list sts.amazonaws.com
+   ```
+
+2. Create the roles and the permissions boundary. `eks/` cannot create its roles before the boundary exists, so run this before [Create the Cluster](#create-the-cluster)
+
+   ```sh
+   terraform -chdir=terraform/github-actions init
+   terraform -chdir=terraform/github-actions apply
+   ```
+
+3. Set the account ID as a repository variable. The workflow builds the role ARNs from it
+
+   ```sh
+   gh variable set AWS_ACCOUNT_ID --body "$(aws sts get-caller-identity --query Account --output text)"
+   ```
+
 ### Create the Cluster
+
+Store the allowed source CIDRs as a repository secret first:
+
+```sh
+gh secret set ALLOWED_SOURCE_CIDRS --body '["<cidr>", "<cidr>"]'
+```
+
+`terraform-apply.yml` creates the cluster when a change under `terraform/eks/` reaches `main`. To apply from a local machine instead:
 
 ```sh
 terraform -chdir=terraform/eks init
-terraform -chdir=terraform/eks plan -out=tfplan
-terraform -chdir=terraform/eks apply tfplan
+terraform -chdir=terraform/eks apply -var='allowed_source_cidrs=["<cidr>", "<cidr>"]'
 ```
 
-Write the credentials to `~/.kube/config`. The command is also printed as the `kubeconfig_command` output:
+Write the credentials to `~/.kube/config`. kubectl assumes `homelab-cluster-admin`, so the AWS CLI identity needs `sts:AssumeRole` on it. See [Cluster Access](#cluster-access). The command is also printed as the `kubeconfig_command` output:
 
 ```sh
-aws eks update-kubeconfig --region ap-northeast-1 --name homelab
+account_id=$(aws sts get-caller-identity --query Account --output text)
+aws eks update-kubeconfig --region ap-northeast-1 --name homelab \
+  --role-arn "arn:aws:iam::$account_id:role/homelab-cluster-admin"
 ```
 
 Then install ArgoCD as described in [README.md](../README.md#eks-cluster).
+
+### Update the Allowed Source CIDRs
+
+kubectl cannot reach the cluster from a source outside the list. Update the secret, so that the next CI apply keeps the new list, and apply locally:
+
+```sh
+gh secret set ALLOWED_SOURCE_CIDRS --body '["<cidr>", "<cidr>"]'
+terraform -chdir=terraform/eks apply -var='allowed_source_cidrs=["<cidr>", "<cidr>"]'
+```
+
+The NLB takes the same list. Patch it as described in [README.md](../README.md#eks-cluster).
 
 ### Scale the KubeVirt Metal Node
 
@@ -127,8 +205,10 @@ The NLB and the EBS volumes are created by the cluster, not by Terraform. `terra
    kubectl delete pvc --all -A
    ```
 
-3. Destroy the cluster
+3. Destroy the cluster. CI does not destroy, so run this locally
 
    ```sh
    terraform -chdir=terraform/eks destroy
    ```
+
+The next merge that touches `terraform/eks/` creates the cluster again. See [CI/CD](#cicd).

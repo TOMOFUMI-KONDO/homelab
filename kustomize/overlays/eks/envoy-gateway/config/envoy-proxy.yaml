@@ -10,7 +10,8 @@ spec:
         annotations:
           # EKS Auto Mode creates an internal NLB unless the scheme is set.
           service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+          service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: Project=homelab
 
-        # loadBalancerSourceRanges is patched in by hand to keep the home IP out of Git.
+        # loadBalancerSourceRanges is patched in by hand to keep the allowed source CIDRs out of Git.
         # ArgoCD leaves it alone because Server-Side Apply only manages the fields listed here.
         # See ../../../../../README.md
