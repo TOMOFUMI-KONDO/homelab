@@ -61,7 +61,7 @@ Run every command from the repository root.
 
 3. Create the Secrets listed in [kustomize/README.md](kustomize/README.md#secrets)
 
-4. Allow only the allowed source CIDRs to reach the NLB. No route has authentication, and the NLB accepts `0.0.0.0/0` until this patch. The CIDRs stay out of Git, so patch them by hand, and again whenever they change
+4. Allow the allowed source CIDRs to reach the NLB. The CIDRs stay out of Git, so Git holds the placeholder `192.0.2.1/32` and the NLB accepts no client until this patch. Patch them by hand, again whenever they change, and again whenever the `envoy-proxy` EnvoyProxy is recreated
 
    ```sh
    kubectl patch envoyproxy envoy-proxy -n gateway-system --type=merge -p \

@@ -36,6 +36,18 @@ patches:
       - op: replace
         path: /spec/source/path
         value: kustomize/overlays/eks/envoy-gateway/config
+      - op: add
+        path: /spec/ignoreDifferences
+        value:
+          - group: gateway.envoyproxy.io
+            kind: EnvoyProxy
+            name: envoy-proxy
+            namespace: gateway-system
+            jsonPointers:
+              - /spec/provider/kubernetes/envoyService/loadBalancerSourceRanges
+      - op: add
+        path: /spec/syncPolicy/syncOptions/-
+        value: RespectIgnoreDifferences=true
 
   - target:
       kind: Application
