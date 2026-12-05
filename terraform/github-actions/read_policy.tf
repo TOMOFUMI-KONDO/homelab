@@ -6,9 +6,12 @@ data "aws_iam_policy_document" "read" {
   }
 
   statement {
-    sid       = "StateRead"
-    actions   = ["s3:GetObject"]
-    resources = ["arn:aws:s3:::${local.state_bucket}/${local.state_key}"]
+    sid     = "StateRead"
+    actions = ["s3:GetObject"]
+    resources = [
+      "arn:aws:s3:::${local.state_bucket}/${local.state_key}",
+      "arn:aws:s3:::${local.state_bucket}/${local.state_key}.tflock",
+    ]
   }
 
   # These actions do not support resource-level permissions.
