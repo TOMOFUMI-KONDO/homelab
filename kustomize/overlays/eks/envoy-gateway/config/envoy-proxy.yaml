@@ -12,6 +12,9 @@ spec:
           service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
           service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: Project=homelab
 
-        # loadBalancerSourceRanges is patched in by hand to keep the allowed source CIDRs out of Git.
-        # ArgoCD leaves it alone because Server-Side Apply only manages the fields listed here.
-        # See ../../../../../README.md
+        # The allowed source CIDRs stay out of Git and are patched in by hand. See ../../../../../README.md
+        # This placeholder from the RFC 5737 documentation range keeps the NLB closed until then, and
+        # again whenever this EnvoyProxy is recreated. The envoy-gateway-config Application ignores
+        # this field once the resource exists, so a sync does not revert the hand patch.
+        loadBalancerSourceRanges:
+          - 192.0.2.1/32
