@@ -127,8 +127,7 @@ aws s3api put-public-access-block \
 
    ```sh
    terraform -chdir=terraform/github-actions init
-   terraform -chdir=terraform/github-actions plan -out=tfplan
-   terraform -chdir=terraform/github-actions apply tfplan
+   terraform -chdir=terraform/github-actions apply
    ```
 
 3. Set the account ID as a repository variable. The workflow builds the role ARNs from it
@@ -149,8 +148,7 @@ gh secret set ALLOWED_SOURCE_CIDRS --body '["<cidr>", "<cidr>"]'
 
 ```sh
 terraform -chdir=terraform/eks init
-terraform -chdir=terraform/eks plan -var='allowed_source_cidrs=["<cidr>", "<cidr>"]' -out=tfplan
-terraform -chdir=terraform/eks apply tfplan
+terraform -chdir=terraform/eks apply -var='allowed_source_cidrs=["<cidr>", "<cidr>"]'
 ```
 
 Write the credentials to `~/.kube/config`. kubectl assumes `homelab-cluster-admin`, so the AWS CLI identity needs `sts:AssumeRole` on it. See [Cluster Access](#cluster-access). The command is also printed as the `kubeconfig_command` output:
@@ -169,8 +167,7 @@ kubectl cannot reach the cluster from a source outside the list. Update the secr
 
 ```sh
 gh secret set ALLOWED_SOURCE_CIDRS --body '["<cidr>", "<cidr>"]'
-terraform -chdir=terraform/eks plan -var='allowed_source_cidrs=["<cidr>", "<cidr>"]' -out=tfplan
-terraform -chdir=terraform/eks apply tfplan
+terraform -chdir=terraform/eks apply -var='allowed_source_cidrs=["<cidr>", "<cidr>"]'
 ```
 
 The NLB takes the same list. Patch it as described in [README.md](../README.md#eks-cluster).
