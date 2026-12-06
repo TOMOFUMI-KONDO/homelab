@@ -45,11 +45,7 @@ spec:
             - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
               value: "http://$(K8S_NODE_IP):4317"
 
-        # LLM Provider configuration
-        # Create secret before deploying:
-        #   kubectl create secret generic kagent-openai \
-        #     --namespace kagent \
-        #     --from-literal=OPENAI_API_KEY=<your-api-key>
+        # The API key Secret is created by hand. See kustomize/base/kagent/README.md.
         providers:
           default: openAI
           openAI:

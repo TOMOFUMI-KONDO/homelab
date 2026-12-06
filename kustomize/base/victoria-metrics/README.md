@@ -1,31 +1,27 @@
-# Secrets
+# victoria-metrics
 
-Secrets containing sensitive values are not managed by ArgoCD/Kustomize.
-Create them manually on the cluster before syncing the relevant Application.
+VictoriaMetrics stores and queries metrics, evaluates rules over them and sends alerts. The [VictoriaMetrics operator](https://docs.victoriametrics.com/operator/) runs each part from a custom resource.
 
-## discord-webhook
+## Secrets
 
-Used by VMAlertmanager to send alert notifications to Discord.
+The Secret below holds a sensitive value, so it stays out of this repository. Create it by hand before syncing `victoria-metrics-alert`.
 
-**Namespace:** `vm`  
-**Required by:** `alert/`
+### discord-webhook
 
-### How to get the webhook URL
+Holds the Discord webhook URL that VMAlertmanager posts alerts to. `alert/alertmanager-config.yaml` reads it.
 
 1. Open Discord → Server Settings → Integrations → Webhooks
-2. Create a webhook (or use an existing one) for the channel you want alerts in
-3. Copy the webhook URL
+2. Create a webhook for the channel that should receive alerts, or reuse an existing one
+3. Store its URL:
 
-### Create the Secret
+   ```sh
+   kubectl create secret generic discord-webhook \
+     --namespace vm \
+     --from-literal url='https://discord.com/api/webhooks/<id>/<token>'
+   ```
 
-```sh
-kubectl create secret generic discord-webhook \
-  --namespace vm \
-  --from-literal url='https://discord.com/api/webhooks/<id>/<token>'
-```
+4. Check that it exists:
 
-Verify:
-
-```sh
-kubectl get secret discord-webhook -n vm
-```
+   ```sh
+   kubectl get secret discord-webhook -n vm
+   ```
