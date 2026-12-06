@@ -10,3 +10,4 @@ labels:
 
 resources:
   - vm-service-scrape.yaml
+  - vm-pod-scrape.yaml
