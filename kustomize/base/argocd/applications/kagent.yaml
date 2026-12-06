@@ -83,6 +83,11 @@ spec:
 
         # Grafana MCP configuration
         grafana-mcp:
+          image:
+            registry: grafana
+            repository: mcp-grafana
+            tag: "2.5.0"
+            pullPolicy: IfNotPresent
           args:
             - "--metrics"
           grafana:
