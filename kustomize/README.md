@@ -39,9 +39,7 @@ Each cluster runs its own ArgoCD and syncs its own registry:
 
 The `argocd-applications` Application syncs the registry of its own cluster. Adding a component means creating its kustomize directory plus an Application YAML and adding it to the right registry's `kustomization.yaml`. Keep Application names identical across clusters.
 
-Every Application points at `targetRevision: main` of this repository. A change reaches the clusters only after the merge to `main`.
-
-Each Application uses ServerSideApply with auto-prune and self-heal. The exception is `argocd-applications` itself, which has no `automated` sync policy. Observability components belong to the `observability` AppProject, the rest to `default`.
+Each Application uses ServerSideApply with auto-prune and self-heal. The exception is `argocd-applications` itself, which syncs automatically with self-heal but without prune. Removing an Application from Git needs a manual sync of `argocd-applications` with prune.
 
 ## Secrets
 
