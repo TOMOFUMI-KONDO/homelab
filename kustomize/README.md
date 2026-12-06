@@ -47,7 +47,7 @@ Some components require manual setup before the ArgoCD Application is synced, e.
 
 | Component | Document |
 | ----------- | ---------- |
-| cert-manager | [base/cert-manager/README.md](base/cert-manager/README.md) |
-| victoria-metrics | [base/victoria-metrics/README.md](base/victoria-metrics/README.md) |
-| grafana | [base/grafana/README.md](base/grafana/README.md) |
-| kagent | [base/kagent/README.md](base/kagent/README.md) |
+| cert-manager | [base/cert-manager/README.md](base/cert-manager/README.md#secrets) |
+| victoria-metrics | [base/victoria-metrics/README.md](base/victoria-metrics/README.md#secrets) |
+| grafana | [base/grafana/README.md](base/grafana/README.md#secrets) |
+| kagent | [base/kagent/README.md](base/kagent/README.md#secrets) |
