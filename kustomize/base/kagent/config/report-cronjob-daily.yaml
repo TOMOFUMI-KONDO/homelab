@@ -88,12 +88,18 @@ spec:
                     exit 1
                   fi
 
+                  # The agent reports its own failure as a successful JSON-RPC response
+                  # carrying a Task whose state is failed and whose status message holds the error.
+                  STATE=$(printf '%s' "$RESPONSE" | jq -r '.result.status.state // empty')
+                  log "A2A task state=$STATE"
+                  if [ "$STATE" != "completed" ]; then
+                    log "A2A task did not complete. Raw response:"
+                    printf '%s\n' "$RESPONSE" >&2
+                    exit 1
+                  fi
+
                   REPORT=$(printf '%s' "$RESPONSE" | jq -r '
-                    [
-                      (.result.artifacts // [])[]?.parts[]?,
-                      (.result.status.message.parts // [])[]?,
-                      (.result.parts // [])[]?
-                    ]
+                    [(.result.artifacts // [])[]?.parts[]?]
                     | map(select(((.kind // .type) == "text") and (.text | type == "string")) | .text)
                     | join("\n\n")
                   ')
