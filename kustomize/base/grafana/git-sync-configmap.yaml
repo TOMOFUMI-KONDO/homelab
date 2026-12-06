@@ -36,7 +36,6 @@ data:
         intervalSeconds: 60
         target: folder
       workflows:
-        - write
         - branch
       connection:
         name: github
