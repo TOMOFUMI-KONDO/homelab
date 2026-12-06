@@ -72,6 +72,8 @@ An Auto Mode EBS volume cannot attach to this node. Use a `containerDisk` for th
 
 The module ignores later changes to `desired_size`, so the node count is changed with the AWS CLI. See [Scale the KubeVirt Metal Node](#scale-the-kubevirt-metal-node).
 
+While the node group has 0 nodes, the KubeVirt CR stays in the `Deploying` phase. See [kubevirt](../kustomize/base/kubevirt/README.md#kubevirt-phase-on-eks).
+
 ### Cost
 
 Created resources are billed while they exist, even with no workload.
