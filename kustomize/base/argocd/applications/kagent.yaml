@@ -88,8 +88,14 @@ spec:
             repository: mcp-grafana
             tag: "2.5.0"
             pullPolicy: IfNotPresent
+          # mcp-grafana rejects a Host header outside --allowed-hosts with 403, and the default
+          # allows only loopback. The cluster overlay sets EXTERNAL_HOST in `config`, which the
+          # chart loads into the container env, so that Kubernetes expands $(EXTERNAL_HOST) here.
+          # The metrics listener skips the Host check, so the scrape needs no hostname.
           args:
             - "--metrics"
+            - "--metrics-address=:9090"
+            - "--allowed-hosts=kagent-grafana-mcp.kagent:8000,kagent-grafana-mcp.kagent.svc.cluster.local:8000,$(EXTERNAL_HOST)"
           grafana:
             url: "http://grafana.grafana:3000"
             secretRef: "grafana-mcp"

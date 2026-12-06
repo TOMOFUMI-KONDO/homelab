@@ -59,6 +59,16 @@ patches:
 
   - target:
       kind: Application
+      name: kagent-core
+    patch: |-
+      - op: add
+        path: /spec/source/helm/parameters
+        value:
+          - name: grafana-mcp.config.EXTERNAL_HOST
+            value: grafana-mcp.home.tomokon.net
+
+  - target:
+      kind: Application
       name: tempo-core
     patch: |-
       - op: add
