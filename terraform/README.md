@@ -97,6 +97,7 @@ Run every command from the repository root.
 - AWS CLI with credentials
 - Terraform 1.17 or a later 1.x
 - kubectl
+- jq
 
 ### Create the State Bucket
 
@@ -200,14 +201,39 @@ The NLB and the EBS volumes are created by the cluster, not by Terraform. `terra
    kubectl delete applications.argoproj.io --all -n argocd
    ```
 
-2. Delete the Gateway and every PVC, then wait until the NLB and the volumes are gone
+2. Delete the Gateway, then wait until the NLB is gone
 
    ```sh
    kubectl delete gateway --all -A
+   ```
+
+3. Delete the VictoriaMetrics custom resources while vm-operator still runs. vm-operator puts its finalizer on the Deployments it creates and removes it only when their custom resource is deleted, so the Deployments get stuck if vm-operator is gone first
+
+   ```sh
+   kubectl delete "$(kubectl api-resources --api-group=operator.victoriametrics.com -o name | paste -sd, -)" --all -A
+   ```
+
+4. Delete the workload controllers with their Pods. A StatefulSet recreates a deleted PVC for its Pending Pod, and an operator can do the same, so they must be gone before the PVCs
+
+   ```sh
+   kubectl delete deployments,statefulsets,daemonsets,cronjobs,jobs,replicasets,replicationcontrollers --all -A --cascade=foreground
+   ```
+
+5. Delete the Pods that still mount a PVC, such as Pods owned by a custom resource. A PVC in use by a Pod stays `Terminating` until the Pod is gone, by the [storage object in use protection](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#storage-object-in-use-protection)
+
+   ```sh
+   kubectl get pods -A -o json \
+     | jq -r '.items[] | select(any(.spec.volumes[]?; .persistentVolumeClaim)) | "\(.metadata.namespace) \(.metadata.name)"' \
+     | while read -r ns name; do kubectl delete pod -n "$ns" "$name" --ignore-not-found; done
+   ```
+
+6. Delete every PVC, then wait until the volumes are gone
+
+   ```sh
    kubectl delete pvc --all -A
    ```
 
-3. Destroy the cluster. CI does not destroy, so run this locally
+7. Destroy the cluster. CI does not destroy, so run this locally
 
    ```sh
    terraform -chdir=terraform/eks destroy
