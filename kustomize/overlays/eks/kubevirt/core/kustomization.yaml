@@ -4,13 +4,29 @@ kind: Kustomization
 resources:
   - ../../../../base/kubevirt/core
 
-# virt-handler needs /dev/kvm, which only the .metal managed node group provides.
-# The label and taint match the node group in terraform/eks.
 patches:
+  # The upstream manifest requires a control-plane node, which EKS does not expose.
+  - target:
+      kind: Deployment
+      name: virt-operator
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/affinity/nodeAffinity
+
   - target:
       kind: KubeVirt
       name: kubevirt
     patch: |-
+      # Without spec.infra.nodePlacement, virt-operator requires a control-plane node for virt-api and virt-controller.
+      # The selector only makes nodePlacement non-empty. virt-operator adds this same label anyway.
+      - op: add
+        path: /spec/infra
+        value:
+          nodePlacement:
+            nodeSelector:
+              kubernetes.io/os: linux
+      # virt-handler needs /dev/kvm, which only the .metal managed node group provides.
+      # The label and taint match the node group in terraform/eks.
       - op: add
         path: /spec/workloads
         value:
