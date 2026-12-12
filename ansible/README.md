@@ -14,8 +14,6 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 - `k8s_ceph_setup`: Rook-Ceph disk preparation, run on workers before `k8s_worker_join`
 - `dns`: BIND server on the `dns` host. Its zone template `templates/db.j2` holds a CNAME record for every HTTPRoute hostname. A new HTTPRoute hostname needs an entry there and a bump of the SOA serial
 
-Playbooks sit directly under `ansible/` next to `roles/`, so Ansible finds every role without `roles_path`. Run `ansible-playbook` from the repository root so that it picks up `ansible.cfg`.
-
 ## Playbooks
 
 - `k8s.yml`: bootstraps the cluster and joins every node. Its plays run `k8s_common` on every k8s node, then the cluster bootstrap, the control plane join and the worker join in this order
