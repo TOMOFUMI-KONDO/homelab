@@ -4,18 +4,10 @@ k8s:
       hosts:
         home-k8s-cp01:
           ansible_host: 192.168.1.101
-        home-k8s-cp02:
-          ansible_host: 192.168.1.102
-        home-k8s-cp03:
-          ansible_host: 192.168.1.103
     worker:
       hosts:
         home-k8s-worker01:
           ansible_host: 192.168.1.111
-        home-k8s-worker02:
-          ansible_host: 192.168.1.112
-        home-k8s-worker03:
-          ansible_host: 192.168.1.113
 dns:
   hosts:
     home-dns:
