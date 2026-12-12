@@ -1,2 +1,4 @@
 os: linux
 arch: amd64
+
+ansible_user: ubuntu
