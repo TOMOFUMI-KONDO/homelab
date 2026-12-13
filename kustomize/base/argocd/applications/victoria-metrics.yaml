@@ -64,13 +64,13 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: victoria-metrics-rules
+  name: victoria-metrics-o11y
 spec:
   project: observability
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/victoria-metrics/rules
+    path: kustomize/base/victoria-metrics/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: vm
