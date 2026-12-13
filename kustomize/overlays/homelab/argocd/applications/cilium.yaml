@@ -1,13 +1,13 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cilium-scrape
+  name: cilium-o11y
 spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/overlays/homelab/cilium/scrape
+    path: kustomize/overlays/homelab/cilium/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system

@@ -43,13 +43,13 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cert-manager-scrape
+  name: cert-manager-o11y
 spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/cert-manager/scrape
+    path: kustomize/base/cert-manager/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager

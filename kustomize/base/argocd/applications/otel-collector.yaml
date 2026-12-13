@@ -58,7 +58,7 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: otel-collector-scrape
+  name: otel-collector-o11y
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
@@ -66,7 +66,7 @@ spec:
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/otel-collector/scrape
+    path: kustomize/base/otel-collector/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: otel

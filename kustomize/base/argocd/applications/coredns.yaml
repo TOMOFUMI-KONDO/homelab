@@ -1,13 +1,13 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: coredns-scrape
+  name: coredns-o11y
 spec:
   project: default
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/coredns/scrape
+    path: kustomize/base/coredns/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system
