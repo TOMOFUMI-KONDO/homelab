@@ -25,4 +25,5 @@ resources:
   - coredns.yaml
   - envoy-gateway.yaml
   - kagent.yaml
+  - kubelet.yaml
   - kubevirt.yaml

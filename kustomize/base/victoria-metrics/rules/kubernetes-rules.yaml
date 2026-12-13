@@ -59,14 +59,6 @@ spec:
             summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} was OOMKilled"
             description: "Container was OOMKilled within the last 10 minutes. Review memory limits."
 
-        - alert: ContainerOOMEvents
-          expr: increase(container_oom_events_total[15m]) > 0
-          labels:
-            severity: warning
-          annotations:
-            summary: "OOM event in container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}"
-            description: "{{ $value }} OOM event(s) observed in the container in the last 15 minutes."
-
         - alert: DeploymentReplicasMismatch
           expr: (kube_deployment_spec_replicas - kube_deployment_status_replicas_ready) > 0
           for: 15m
@@ -114,17 +106,6 @@ spec:
             summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
             description: "Job has {{ $value }} failed pod(s) and has not completed successfully."
 
-        - alert: KubeContainerCPUThrottling
-          expr: |
-            sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD"}[5m]))
-              / sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD"}[5m])) > 0.5
-          for: 15m
-          labels:
-            severity: warning
-          annotations:
-            summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} CPU throttling > 50%"
-            description: "More than 50% of CPU periods have been throttled for more than 15 minutes."
-
     - name: kubernetes-storage
       rules:
         - alert: KubePVCPending
@@ -144,14 +125,3 @@ spec:
           annotations:
             summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is Lost"
             description: "PVC entered the Lost phase."
-
-    - name: kubernetes-kubelet
-      rules:
-        - alert: KubeletDown
-          expr: up{job=~"vm/kubelet.*"} == 0
-          for: 5m
-          labels:
-            severity: critical
-          annotations:
-            summary: "Kubelet on {{ $labels.node }} is down"
-            description: "Kubelet metrics endpoint has been unreachable for more than 5 minutes."

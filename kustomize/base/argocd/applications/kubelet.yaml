@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kubelet-o11y
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
+    targetRevision: main
+    path: kustomize/base/kubelet/o11y
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true
