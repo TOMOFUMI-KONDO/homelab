@@ -2,10 +2,17 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-2204
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: image-download
 spec:
   ttlSecondsAfterFinished: 86400
   backoffLimit: 3
   template:
+    # The pod template of a Job is immutable, so it keeps the label the kustomization used to inject into it.
+    metadata:
+      labels:
+        app.kubernetes.io/name: os-image-repo
     spec:
       restartPolicy: Never
       securityContext:
@@ -57,10 +64,17 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-2404
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: image-download
 spec:
   ttlSecondsAfterFinished: 86400
   backoffLimit: 3
   template:
+    # The pod template of a Job is immutable, so it keeps the label the kustomization used to inject into it.
+    metadata:
+      labels:
+        app.kubernetes.io/name: os-image-repo
     spec:
       restartPolicy: Never
       securityContext:

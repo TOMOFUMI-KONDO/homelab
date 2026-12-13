@@ -2,6 +2,9 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: os-image-repo
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: server
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io

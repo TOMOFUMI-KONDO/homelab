@@ -2,7 +2,13 @@ apiVersion: v1
 kind: Service
 metadata:
   name: grafana
+  labels:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/component: server
 spec:
+  selector:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/component: server
   ports:
     - port: 3000
       protocol: TCP

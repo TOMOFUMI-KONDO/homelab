@@ -2,6 +2,9 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: ubuntu-download-script
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: image-download
 data:
   download.sh: |-
     #!/usr/bin/env bash

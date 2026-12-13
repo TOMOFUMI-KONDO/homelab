@@ -5,11 +5,8 @@ namespace: os-image-repo
 
 labels:
   - pairs:
-      app.kubernetes.io/name: os-image-repo
-    includeSelectors: true
-
-  - pairs:
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: os-image-repo
 
 resources:
   - namespace.yaml

@@ -2,9 +2,19 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: os-image-repo-server
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: server
 spec:
   replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: os-image-repo
   template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: os-image-repo
+        app.kubernetes.io/component: server
     spec:
       securityContext:
         runAsNonRoot: true

@@ -2,6 +2,9 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: os-image-repo-scrape
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: scrape
 spec:
   endpoints:
     - port: metrics
