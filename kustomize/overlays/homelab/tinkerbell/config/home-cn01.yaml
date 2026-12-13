@@ -3,7 +3,8 @@ kind: Hardware
 metadata:
   name: home-cn01
   labels:
-    app.kubernetes.io/name: home-cn01
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: hardware
 spec:
   disks:
     - device: /dev/sda
@@ -43,6 +44,9 @@ apiVersion: "tinkerbell.org/v1alpha1"
 kind: Workflow
 metadata:
   name: home-cn01
+  labels:
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: workflow
 spec:
   templateRef: reboot
   hardwareRef: home-cn01

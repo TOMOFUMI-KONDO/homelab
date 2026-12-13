@@ -3,7 +3,8 @@ kind: Template
 metadata:
   name: reboot
   labels:
-    app.kubernetes.io/name: reboot
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: workflow
 spec:
   data: |-
     version: "0.1"

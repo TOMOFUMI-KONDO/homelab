@@ -3,7 +3,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: tinkerbell-hookos
   labels:
-    app.kubernetes.io/name: tinkerbell-hookos
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: hookos
 spec:
   storageClassName: rook-cephfs
   accessModes:

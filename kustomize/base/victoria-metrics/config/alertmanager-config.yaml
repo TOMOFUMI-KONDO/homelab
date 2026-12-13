@@ -3,8 +3,8 @@ kind: VMAlertmanagerConfig
 metadata:
   name: discord
   labels:
-    app.kubernetes.io/name: discord
-    app.kubernetes.io/component: alertmanager
+    app.kubernetes.io/name: vm-alertmanager
+    app.kubernetes.io/component: alerting
 spec:
   route:
     receiver: discord

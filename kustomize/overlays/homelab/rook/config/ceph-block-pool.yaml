@@ -3,7 +3,8 @@ kind: CephBlockPool
 metadata:
   name: replicapool
   labels:
-    app.kubernetes.io/name: replicapool
+    app.kubernetes.io/name: rook
+    app.kubernetes.io/component: block-storage
 spec:
   failureDomain: osd
   replicated:

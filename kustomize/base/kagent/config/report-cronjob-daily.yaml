@@ -2,6 +2,9 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: daily-report
+  labels:
+    app.kubernetes.io/name: kagent
+    app.kubernetes.io/component: report
   annotations:
     ignore-check.kube-linter.io/no-read-only-root-fs: "Runtime `apk add` writes to /lib/apk, /usr/bin, /etc/apk."
     ignore-check.kube-linter.io/run-as-non-root: "`apk add` requires root."

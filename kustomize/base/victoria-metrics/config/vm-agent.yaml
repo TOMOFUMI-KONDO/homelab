@@ -4,7 +4,7 @@ metadata:
   name: vm-agent
   labels:
     app.kubernetes.io/name: vm-agent
-    app.kubernetes.io/component: scrape
+    app.kubernetes.io/component: collector
 spec:
   selectAllByDefault: true
   replicaCount: 1

@@ -3,4 +3,5 @@ kind: L2Advertisement
 metadata:
   name: first-advertisement
   labels:
-    app.kubernetes.io/name: first-advertisement
+    app.kubernetes.io/name: metallb
+    app.kubernetes.io/component: speaker

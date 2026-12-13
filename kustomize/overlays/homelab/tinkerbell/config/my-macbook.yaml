@@ -3,7 +3,8 @@ kind: Hardware
 metadata:
   name: my-macbook
   labels:
-    app.kubernetes.io/name: my-macbook
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: hardware
 spec:
   interfaces:
     - dhcp:

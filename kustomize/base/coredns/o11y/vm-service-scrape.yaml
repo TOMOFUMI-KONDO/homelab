@@ -3,7 +3,8 @@ kind: VMServiceScrape
 metadata:
   name: coredns-scrape
   labels:
-    app.kubernetes.io/name: coredns-scrape
+    app.kubernetes.io/name: coredns
+    app.kubernetes.io/component: scrape
 spec:
   endpoints:
     - port: metrics

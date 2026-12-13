@@ -2,6 +2,9 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: kagent-tools-metrics-scrape
+  labels:
+    app.kubernetes.io/name: kagent
+    app.kubernetes.io/component: scrape
 spec:
   endpoints:
     - port: prometheus-metrics

@@ -3,4 +3,5 @@ kind: Namespace
 metadata:
   name: kagent
   labels:
+    app.kubernetes.io/name: kagent
     shared-gateway-access: "true"

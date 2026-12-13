@@ -4,6 +4,7 @@ metadata:
   name: vm-single
   labels:
     app.kubernetes.io/name: vm-single
+    app.kubernetes.io/component: database
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -28,6 +29,7 @@ metadata:
   name: vm-agent
   labels:
     app.kubernetes.io/name: vm-agent
+    app.kubernetes.io/component: collector
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -52,6 +54,7 @@ metadata:
   name: vm-alert
   labels:
     app.kubernetes.io/name: vm-alert
+    app.kubernetes.io/component: alerting
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -76,6 +79,7 @@ metadata:
   name: vm-alertmanager
   labels:
     app.kubernetes.io/name: vm-alertmanager
+    app.kubernetes.io/component: alerting
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
