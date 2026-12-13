@@ -22,7 +22,7 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 Run one step alone with its tag, `cluster_bootstrap`, `control_plane_join` or `worker_join`. Each of these tags also runs `k8s_common` on every k8s node:
 
 ```sh
-ansible-playbook -i ansible/inventory.yml ansible/k8s.yml --tags worker_join
+ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K --tags worker_join
 ```
 
 The tags inside the roles, such as `ovn_kubernetes` and `containerd`, narrow a run further to one task group.

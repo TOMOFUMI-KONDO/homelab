@@ -3,11 +3,11 @@ k8s:
     control_plane:
       hosts:
         home-k8s-cp01:
-          ansible_host: 192.168.1.101
+          ansible_host: 192.168.1.151
     worker:
       hosts:
         home-k8s-worker01:
-          ansible_host: 192.168.1.111
+          ansible_host: 192.168.1.152
 dns:
   hosts:
     home-dns:
