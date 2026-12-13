@@ -32,8 +32,8 @@ spec:
     helm:
       values: |
         trustedProxies: 10.244.0.0/16
-        publicIP: 192.168.1.152
-        artifactsFileServer: http://192.168.1.153:7173
+        publicIP: 192.168.1.102
+        artifactsFileServer: http://192.168.1.103:7173
         service:
           lbClass: ""
         optional:
