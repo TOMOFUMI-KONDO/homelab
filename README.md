@@ -33,20 +33,26 @@ Run every command from the repository root.
    ansible-galaxy collection install -r ansible/requirements.yml
    ```
 
-2. Bootstrap the cluster and join the nodes
+2. Set up the BIND server
+
+   ```sh
+   ansible-playbook -i ansible/inventory.yml ansible/dns.yml -K
+   ```
+
+3. Bootstrap the cluster and join the nodes
 
    ```sh
    ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K
    ```
 
-3. Install ArgoCD and register the Applications. Ansible does not install ArgoCD, so this first apply is manual
+4. Install ArgoCD and register the Applications. Ansible does not install ArgoCD, so this first apply is manual
 
    ```sh
    kubectl apply --server-side -k kustomize/base/argocd/core
    kubectl apply --server-side -k kustomize/overlays/homelab/argocd/applications
    ```
 
-4. Create the Secrets listed in [kustomize/README.md](kustomize/README.md#secrets)
+5. Create the Secrets listed in [kustomize/README.md](kustomize/README.md#secrets)
 
 ### EKS Cluster
 

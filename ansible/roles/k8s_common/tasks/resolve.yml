@@ -14,3 +14,20 @@
     dest: /etc/resolv.conf
     state: link
     force: true
+
+- name: Check the BIND server is up before the node depends on it
+  ansible.builtin.wait_for:
+    host: "{{ nameserver_ip }}"
+    port: 53
+    timeout: 5
+    msg: "BIND on {{ nameserver_ip }} does not answer. Run dns.yml first"
+
+# CoreDNS forwards to a random server in the uplink resolv.conf, so the DHCP one must go.
+- name: Point the uplink at the BIND server instead of the DHCP nameserver
+  ansible.builtin.template:
+    src: 90-nameserver.yaml.j2
+    dest: /etc/netplan/90-nameserver.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Apply netplan

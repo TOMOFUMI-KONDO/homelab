@@ -43,6 +43,8 @@
 
 - name: Import resolve
   ansible.builtin.import_tasks: resolve.yml
+  tags:
+    - resolve
 
 - name: Import containerd
   ansible.builtin.import_tasks: containerd.yml
