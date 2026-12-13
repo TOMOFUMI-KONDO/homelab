@@ -5,6 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: replicapool
 spec:
-  failureDomain: host
+  failureDomain: osd
   replicated:
-    size: 3
+    size: 1
+    requireSafeReplicaSize: false
