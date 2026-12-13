@@ -17,25 +17,24 @@
       ansible.builtin.fail:
         msg: "Ceph storage device {{ storage_device }} not found. Ensure the device is attached."
 
+    # No built-in module reports the filesystem type of an unmounted device
     - name: Check if storage device has a filesystem
       ansible.builtin.command:
         cmd: blkid -s TYPE -o value {{ storage_device }}
       changed_when: false
-      # 0 is success (filesystem exists), 2 is no filesystem
+      # rc 2 means blkid found no tag at all.
+      # A GPT partition returns rc 0 even without a filesystem, since blkid finds its PARTUUID
       failed_when: device_filesystem.rc not in [0, 2]
       register: device_filesystem
 
-    - name: When storage device already has a filesystem
-      when: device_filesystem.rc == 0
-      block:
-        - name: Extract filesystem type
-          ansible.builtin.set_fact:
-            fs_type: "{{ device_filesystem.stdout | trim }}"
+    - name: Extract filesystem type
+      ansible.builtin.set_fact:
+        fs_type: "{{ device_filesystem.stdout | trim }}"
 
-        - name: Fail if filesystem is not for Ceph
-          when: fs_type != "ceph_bluestore"
-          ansible.builtin.fail:
-            msg: "Device {{ storage_device }} has filesystem type {{ fs_type }}."
+    - name: Fail if filesystem is not for Ceph
+      when: fs_type not in ["", "ceph_bluestore"]
+      ansible.builtin.fail:
+        msg: "Device {{ storage_device }} has filesystem type {{ fs_type }}."
 
     - name: Display device status
       ansible.builtin.debug:
