@@ -9,7 +9,7 @@ spec:
   source:
     chart: opentelemetry-collector
     repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
-    targetRevision: 0.156.2
+    targetRevision: 0.184.3
     helm:
       releaseName: otel-collector
       values: |
@@ -34,14 +34,14 @@ spec:
             enabled: false
         config:
           exporters:
-            otlp/tempo:
+            otlp_grpc/tempo:
               endpoint: tempo.tempo.svc.cluster.local:4317
               tls:
                 insecure: true
           service:
             pipelines:
               traces:
-                exporters: [otlp/tempo]
+                exporters: [otlp_grpc/tempo]
                 # Drop the unused jaeger/zipkin receivers
                 receivers: [otlp]
   destination:

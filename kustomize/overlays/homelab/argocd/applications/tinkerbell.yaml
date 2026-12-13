@@ -28,24 +28,21 @@ spec:
   source:
     chart: tinkerbell
     repoURL: ghcr.io/tinkerbell/charts
-    targetRevision: v0.21.0
+    targetRevision: v0.26.0
     helm:
       values: |
         trustedProxies: 10.244.0.0/16
         publicIP: 192.168.1.152
         artifactsFileServer: http://192.168.1.153:7173
-        deployment:
-          agentImageTag: v0.21.0
-          imageTag: v0.21.0
         service:
           lbClass: ""
         optional:
           hookos:
             persistence:
               existingClaim: "tinkerbell-hookos"
+          osie:
             service:
               lbClass: ""
-            port: 7173
           kubevip:
             enabled: false
   destination:

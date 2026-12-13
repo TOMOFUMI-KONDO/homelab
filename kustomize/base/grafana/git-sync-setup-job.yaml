@@ -14,7 +14,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: setup
-          image: alpine:3.21
+          image: alpine:3.25
           env:
             - name: GRAFANA_SERVER
               value: http://grafana.grafana.svc:3000
@@ -50,8 +50,8 @@ spec:
               apk add --no-cache yq
 
               ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
-              echo "Downloading gcx v0.2.11 (${ARCH})..."
-              wget -qO- "https://github.com/grafana/gcx/releases/download/v0.2.11/gcx_0.2.11_linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
+              echo "Downloading gcx v1.10.0 (${ARCH})..."
+              wget -qO- "https://github.com/grafana/gcx/releases/download/v1.10.0/gcx_1.10.0_linux_${ARCH}.tar.gz" | tar xz -C /usr/local/bin
 
               echo "Waiting for Grafana to be ready..."
               until wget -qO /dev/null "${GRAFANA_SERVER}/api/health"; do sleep 5; done
