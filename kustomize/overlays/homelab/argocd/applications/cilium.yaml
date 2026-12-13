@@ -1,9 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: cilium
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: cilium-o11y
 spec:
-  project: default
+  project: cilium
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

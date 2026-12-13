@@ -1,9 +1,33 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: metallb
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: metallb-system
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: metallb-core
 spec:
-  project: default
+  project: metallb
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
@@ -24,7 +48,7 @@ kind: Application
 metadata:
   name: metallb-config
 spec:
-  project: default
+  project: metallb
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

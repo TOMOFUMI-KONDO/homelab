@@ -1,9 +1,26 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: node-exporter
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+    - ghcr.io/prometheus-community/charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: node-exporter
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: node-exporter
 spec:
-  project: observability
+  project: node-exporter
   source:
     chart: prometheus-node-exporter
     repoURL: ghcr.io/prometheus-community/charts
@@ -31,7 +48,7 @@ kind: Application
 metadata:
   name: node-exporter-o11y
 spec:
-  project: observability
+  project: node-exporter
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
