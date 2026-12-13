@@ -15,7 +15,7 @@
     - role: k8s_cluster_bootstrap
 
 - name: Control Plane Join
-  hosts: control_plane
+  hosts: control_plane[1:]
   become: true
   tags:
     - control_plane_join
@@ -23,14 +23,11 @@
     - role: k8s_control_plane_join
 
 - name: Worker Join
-  hosts:
-    - control_plane[0]
-    - worker
+  hosts: worker
   become: true
   tags:
     - worker_join
   roles:
     - role: k8s_ceph_setup
-      when: "'worker' in group_names"
 
     - role: k8s_worker_join

@@ -7,11 +7,10 @@
   register: kubeadm_join_command
 
 - name: Join cluster
-  when: "'control_plane' not in group_names"
   block:
     - name: Join the node to the Kubernetes cluster
       ansible.builtin.command:
-        cmd: "{{ hostvars[groups['control_plane'][0]].kubeadm_join_command.stdout }}"
+        cmd: "{{ kubeadm_join_command.stdout }}"
         creates: /etc/kubernetes/kubelet.conf
       register: join_result
       failed_when: join_result.rc != 0
