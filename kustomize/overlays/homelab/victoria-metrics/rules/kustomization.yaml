@@ -10,3 +10,4 @@ labels:
 
 resources:
   - ../../../../base/victoria-metrics/rules
+  - cilium-rules.yaml

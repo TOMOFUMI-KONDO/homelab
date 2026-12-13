@@ -15,3 +15,11 @@
       # the chart's default cluster-pool of 10.0.0.0/8.
       ipam:
         mode: kubernetes
+      # The metrics Services let VMServiceScrape find the targets. ServiceMonitor stays off,
+      # since its CRD does not exist yet at bootstrap.
+      prometheus:
+        enabled: true
+        metricsService: true
+      operator:
+        prometheus:
+          metricsService: true

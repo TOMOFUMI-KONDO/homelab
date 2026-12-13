@@ -1,0 +1,73 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: cilium
+  labels:
+    app.kubernetes.io/name: cilium
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: cilium
+      rules:
+        - alert: CiliumAgentDown
+          expr: up{job="cilium-agent"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Cilium agent on {{ $labels.node }} is down"
+            description: "Cilium agent metrics endpoint has been unreachable for more than 5 minutes."
+
+        - alert: CiliumOperatorDown
+          expr: absent(up{job="cilium-operator"} == 1)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "No Cilium operator is up"
+            description: "No cilium-operator metrics endpoint has been reachable for more than 5 minutes."
+
+        - alert: CiliumUnreachableNodes
+          expr: cilium_unreachable_nodes > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Cilium agent on {{ $labels.node }} cannot reach other nodes"
+            description: "{{ $value }} node(s) are unreachable by the Cilium health check."
+
+        - alert: CiliumControllersFailing
+          expr: cilium_controllers_failing > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Cilium controllers failing on {{ $labels.node }}"
+            description: "{{ $value }} Cilium agent controller(s) keep failing."
+
+        - alert: CiliumEndpointInvalid
+          expr: cilium_endpoint_state{endpoint_state="invalid"} > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Invalid Cilium endpoints on {{ $labels.node }}"
+            description: "{{ $value }} endpoint(s) are in the invalid state, so their pods may have no connectivity."
+
+        - alert: CiliumBPFMapPressure
+          expr: cilium_bpf_map_pressure > 0.9
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Cilium BPF map {{ $labels.map_name }} on {{ $labels.node }} is nearly full"
+            description: "Map usage is {{ $value | humanizePercentage }}. New entries are dropped once it reaches 100%."
+
+        - alert: CiliumUnmanagedPods
+          expr: cilium_operator_unmanaged_pods > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pods not managed by Cilium"
+            description: "{{ $value }} pod(s) run without a Cilium endpoint. Restart them to let Cilium manage them."
