@@ -10,6 +10,7 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: os-image-repo
+      app.kubernetes.io/component: server
   template:
     metadata:
       labels:
