@@ -4,6 +4,10 @@ network:
     {{ ansible_default_ipv4.interface }}:
       dhcp4-overrides:
         use-dns: false
+      dhcp6-overrides:
+        use-dns: false
+      ra-overrides:
+        use-dns: false
       nameservers:
         addresses:
           - {{ nameserver_ip }}
