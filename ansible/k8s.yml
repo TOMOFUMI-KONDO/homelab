@@ -2,9 +2,7 @@
   hosts: k8s
   become: true
   tags:
-    - cluster_bootstrap
-    - control_plane_join
-    - worker_join
+    - common
   roles:
     - role: k8s_common
 

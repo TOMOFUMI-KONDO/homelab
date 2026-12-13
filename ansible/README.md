@@ -19,7 +19,7 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 - `dns.yml`: sets up the BIND server. Run it before `k8s.yml`, which points every node at it
 - `k8s.yml`: bootstraps the cluster and joins every node. Its plays run `k8s_common` on every k8s node, then the cluster bootstrap, the control plane join and the worker join in this order
 
-Run one step alone with its tag, `cluster_bootstrap`, `control_plane_join` or `worker_join`. Each of these tags also runs `k8s_common` on every k8s node:
+Run one step alone with its tag, `common`, `cluster_bootstrap`, `control_plane_join` or `worker_join`. Only `common` runs `k8s_common`, so pass it together with another tag when the nodes also need the shared setup:
 
 ```sh
 ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K --tags worker_join
