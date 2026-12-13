@@ -1,4 +1,5 @@
 resolve_conf_path: /run/systemd/resolve/resolv.conf
+nameserver_ip: "{{ hostvars[groups['dns'][0]].ansible_host }}"
 
 containerd:
   version: 2.4.3
