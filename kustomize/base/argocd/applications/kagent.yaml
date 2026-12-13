@@ -1,9 +1,32 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kagent
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+    - ghcr.io/kagent-dev/kagent/helm
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kagent
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: kagent-crds
 spec:
-  project: default
+  project: kagent
   source:
     chart: kagent-crds
     repoURL: ghcr.io/kagent-dev/kagent/helm
@@ -26,7 +49,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
-  project: default
+  project: kagent
   source:
     chart: kagent
     repoURL: ghcr.io/kagent-dev/kagent/helm
@@ -125,7 +148,7 @@ kind: Application
 metadata:
   name: kagent-config
 spec:
-  project: default
+  project: kagent
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
@@ -146,7 +169,7 @@ kind: Application
 metadata:
   name: kagent-o11y
 spec:
-  project: default
+  project: kagent
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

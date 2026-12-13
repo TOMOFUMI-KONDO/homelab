@@ -3,7 +3,7 @@ kind: Application
 metadata:
   name: argocd-applications
 spec:
-  project: default
+  project: argocd
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

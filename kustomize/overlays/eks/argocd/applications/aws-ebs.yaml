@@ -1,9 +1,30 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: aws-ebs
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+  # The Application sets no destination namespace because it holds only cluster-scoped resources.
+  # Deny every namespaced resource instead of naming a namespace.
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  namespaceResourceBlacklist:
+    - group: "*"
+      kind: "*"
+  clusterResourceWhitelist:
+    - group: storage.k8s.io
+      kind: StorageClass
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: aws-ebs-config
 spec:
-  project: default
+  project: aws-ebs
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

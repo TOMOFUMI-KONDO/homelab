@@ -1,9 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: os-image-repo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: os-image-repo
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: os-image-repo
 spec:
-  project: default
+  project: os-image-repo
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

@@ -1,9 +1,29 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kube-state-metrics
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: kube-state-metrics-core
 spec:
-  project: observability
+  project: kube-state-metrics
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
@@ -24,7 +44,7 @@ kind: Application
 metadata:
   name: kube-state-metrics-o11y
 spec:
-  project: observability
+  project: kube-state-metrics
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

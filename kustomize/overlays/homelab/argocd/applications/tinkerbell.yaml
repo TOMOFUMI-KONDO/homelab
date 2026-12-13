@@ -1,9 +1,30 @@
 apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tinkerbell
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://github.com/TOMOFUMI-KONDO/homelab.git
+    - ghcr.io/tinkerbell/charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: tinkerbell
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+---
+apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: tinkerbell-core-kustomize
 spec:
-  project: default
+  project: tinkerbell
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
@@ -24,7 +45,7 @@ kind: Application
 metadata:
   name: tinkerbell-core-helm
 spec:
-  project: default
+  project: tinkerbell
   source:
     chart: tinkerbell
     repoURL: ghcr.io/tinkerbell/charts
@@ -61,7 +82,7 @@ kind: Application
 metadata:
   name: tinkerbell-config
 spec:
-  project: default
+  project: tinkerbell
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main

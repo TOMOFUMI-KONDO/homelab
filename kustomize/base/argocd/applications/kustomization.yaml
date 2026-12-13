@@ -8,22 +8,17 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
-  # Argocd management resources
   - argocd-applications.yaml
-  - project-observability.yaml
-
-  # observability
-  - grafana.yaml
-  - kube-state-metrics.yaml
-  - node-exporter.yaml
-  - otel-collector.yaml
-  - tempo.yaml
-  - victoria-metrics.yaml
-
   - argocd.yaml
   - cert-manager.yaml
   - coredns.yaml
   - envoy-gateway.yaml
+  - grafana.yaml
   - kagent.yaml
+  - kube-state-metrics.yaml
   - kubelet.yaml
   - kubevirt.yaml
+  - node-exporter.yaml
+  - otel-collector.yaml
+  - tempo.yaml
+  - victoria-metrics.yaml
