@@ -1,2 +1,7 @@
 collections:
+  - name: ansible.posix
+    version: 2.2.2
+  - name: community.general
+    version: 14.1.0
   - name: kubernetes.core
+    version: 7.0.0
