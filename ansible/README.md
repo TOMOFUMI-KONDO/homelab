@@ -26,3 +26,9 @@ ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K --tags worker_join
 ```
 
 The tags inside the roles, such as `cilium` and `containerd`, narrow a run further to one task group.
+
+Join a new node by limiting the run to it alone. The join roles delegate the token generation to `control_plane[0]`, so it need not be in the limit:
+
+```sh
+ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K --tags common,worker_join --limit home-k8s-worker02
+```
