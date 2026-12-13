@@ -3,8 +3,8 @@ kind: Kustomization
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: aws-ebs
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: aws-ebs
 
 resources:
   - storage-class.yaml

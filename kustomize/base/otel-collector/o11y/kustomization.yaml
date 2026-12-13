@@ -5,8 +5,8 @@ namespace: otel
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: otel-collector
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: otel-collector
 
 resources:
   - vm-pod-scrape.yaml

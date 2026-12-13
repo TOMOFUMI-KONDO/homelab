@@ -5,8 +5,8 @@ namespace: kube-system
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: coredns
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: coredns
 
 resources:
   - vm-service-scrape.yaml

@@ -5,8 +5,8 @@ namespace: tempo
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: tempo
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: tempo
 
 resources:
   - vm-service-scrape.yaml

@@ -5,8 +5,8 @@ namespace: node-exporter
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: node-exporter
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: node-exporter
 
 resources:
   - vm-service-scrape.yaml

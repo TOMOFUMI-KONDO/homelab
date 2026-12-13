@@ -5,8 +5,8 @@ namespace: kube-system
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: kubelet
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: kubelet
 
 resources:
   - vm-node-scrape.yaml

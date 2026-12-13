@@ -3,6 +3,10 @@ kind: Kustomization
 
 namespace: rook-ceph
 
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+
 resources:
   - https://github.com/rook/rook/raw/refs/heads/release-1.21/deploy/examples/crds.yaml
   - https://github.com/rook/rook/raw/refs/heads/release-1.21/deploy/examples/common.yaml

@@ -5,8 +5,8 @@ namespace: argocd
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: argocd
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: argocd
 
 resources:
   - vm-service-scrape-metrics.yaml

@@ -5,8 +5,8 @@ namespace: kagent
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: kagent
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: kagent
 
 resources:
   - namespace.yaml
