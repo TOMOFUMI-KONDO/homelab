@@ -1,5 +1,12 @@
 - name: Setup ceph nodes
   block:
+    - name: Assert storage device is set for the host
+      ansible.builtin.assert:
+        that:
+          - storage_device is defined
+          - storage_device | length > 0
+        fail_msg: "Set storage_device for {{ inventory_hostname }} in inventory.yml."
+
     - name: Check if storage device exists
       ansible.builtin.stat:
         path: "{{ storage_device }}"
