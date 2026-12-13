@@ -2,6 +2,9 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: download-image
+  labels:
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: image-download
 data:
   entrypoint.sh: |-
     #!/usr/bin/env bash
@@ -26,6 +29,9 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-noble
+  labels:
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: image-download
   annotations:
     # Script runs `apk add pigz qemu-img` at startup, which requires root and a writable rootfs.
     ignore-check.kube-linter.io/run-as-non-root: "entrypoint.sh installs pigz/qemu-img via apk add"
@@ -67,6 +73,9 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-jammy
+  labels:
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: image-download
   annotations:
     ignore-check.kube-linter.io/run-as-non-root: "entrypoint.sh installs pigz/qemu-img via apk add"
     ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint.sh installs pigz/qemu-img via apk add"

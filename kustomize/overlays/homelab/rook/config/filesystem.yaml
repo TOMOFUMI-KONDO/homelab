@@ -3,7 +3,8 @@ kind: CephFilesystem
 metadata:
   name: rook-ceph-filesystem
   labels:
-    app.kubernetes.io/name: rook-ceph-filesystem
+    app.kubernetes.io/name: rook
+    app.kubernetes.io/component: file-storage
 spec:
   metadataPool:
     failureDomain: osd

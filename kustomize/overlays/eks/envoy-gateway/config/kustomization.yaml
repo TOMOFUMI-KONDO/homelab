@@ -6,6 +6,7 @@ namespace: gateway-system
 labels:
   - pairs:
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: envoy-gateway
 
 resources:
   - ../../../../base/envoy-gateway/config

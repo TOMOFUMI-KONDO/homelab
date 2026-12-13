@@ -3,7 +3,8 @@ kind: Template
 metadata:
   name: ubuntu-noble
   labels:
-    app.kubernetes.io/name: ubuntu-noble
+    app.kubernetes.io/name: tinkerbell
+    app.kubernetes.io/component: workflow
 spec:
   data: |-
     version: "0.1"

@@ -3,7 +3,8 @@ kind: VMServiceScrape
 metadata:
   name: cert-manager-scrape
   labels:
-    app.kubernetes.io/name: cert-manager-scrape
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/component: scrape
 spec:
   endpoints:
     - port: tcp-prometheus-servicemonitor

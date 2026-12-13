@@ -3,4 +3,5 @@ kind: Namespace
 metadata:
   name: os-image-repo
   labels:
+    app.kubernetes.io/name: os-image-repo
     shared-gateway-access: "true"

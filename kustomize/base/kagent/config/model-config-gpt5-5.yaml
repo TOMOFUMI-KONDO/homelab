@@ -2,6 +2,9 @@ apiVersion: kagent.dev/v1alpha2
 kind: ModelConfig
 metadata:
   name: gpt-5-5
+  labels:
+    app.kubernetes.io/name: kagent
+    app.kubernetes.io/component: model
 spec:
   provider: OpenAI
   model: gpt-5.5

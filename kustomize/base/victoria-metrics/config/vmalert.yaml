@@ -4,7 +4,7 @@ metadata:
   name: vm-alert
   labels:
     app.kubernetes.io/name: vm-alert
-    app.kubernetes.io/component: alert
+    app.kubernetes.io/component: alerting
 spec:
   replicaCount: 1
   evaluationInterval: 30s

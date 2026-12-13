@@ -2,6 +2,9 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-2204
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: image-download
 spec:
   ttlSecondsAfterFinished: 86400
   backoffLimit: 3
@@ -57,6 +60,9 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: download-ubuntu-2404
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: image-download
 spec:
   ttlSecondsAfterFinished: 86400
   backoffLimit: 3

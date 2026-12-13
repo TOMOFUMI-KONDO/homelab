@@ -2,6 +2,9 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: grafana-git-sync
+  labels:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/component: git-sync
 data:
   connection.yaml: |-
     apiVersion: provisioning.grafana.app/v0alpha1

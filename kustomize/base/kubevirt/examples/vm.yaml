@@ -2,6 +2,9 @@ apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: testvm
+  labels:
+    app.kubernetes.io/name: kubevirt
+    app.kubernetes.io/component: example
 spec:
   runStrategy: Always
   template:

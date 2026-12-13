@@ -3,7 +3,8 @@ kind: VMServiceScrape
 metadata:
   name: cilium-agent-scrape
   labels:
-    app.kubernetes.io/name: cilium-agent-scrape
+    app.kubernetes.io/name: cilium
+    app.kubernetes.io/component: scrape
 spec:
   endpoints:
     - port: metrics
@@ -19,7 +20,8 @@ kind: VMServiceScrape
 metadata:
   name: cilium-operator-scrape
   labels:
-    app.kubernetes.io/name: cilium-operator-scrape
+    app.kubernetes.io/name: cilium
+    app.kubernetes.io/component: scrape
 spec:
   endpoints:
     - port: metrics

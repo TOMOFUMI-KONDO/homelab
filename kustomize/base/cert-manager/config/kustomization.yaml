@@ -6,6 +6,7 @@ namespace: cert-manager
 labels:
   - pairs:
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: cert-manager
 
 resources:
   - cluster-issuer.yaml

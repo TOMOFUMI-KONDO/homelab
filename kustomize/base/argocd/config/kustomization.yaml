@@ -6,7 +6,6 @@ namespace: argocd
 labels:
   - pairs:
       app.kubernetes.io/managed-by: kustomize
-      app.kubernetes.io/name: argocd-config
       app.kubernetes.io/part-of: argocd
 
 resources:

@@ -2,6 +2,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: os-image-repo-pvc
+  labels:
+    app.kubernetes.io/name: os-image-repo
+    app.kubernetes.io/component: server
 spec:
   storageClassName: rook-cephfs
   accessModes:

@@ -5,7 +5,8 @@ metadata:
   annotations:
     storageclass.kubernetes.io/is-default-class: "true"
   labels:
-    app.kubernetes.io/name: rook-ceph-block
+    app.kubernetes.io/name: rook
+    app.kubernetes.io/component: block-storage
 # Change "rook-ceph" provisioner prefix to match the operator namespace if needed
 provisioner: rook-ceph.rbd.csi.ceph.com
 parameters:

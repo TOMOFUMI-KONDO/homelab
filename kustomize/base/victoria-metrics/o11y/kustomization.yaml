@@ -5,8 +5,8 @@ namespace: vm
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: victoriametrics
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: victoria-metrics
 
 resources:
   - vm-rule.yaml

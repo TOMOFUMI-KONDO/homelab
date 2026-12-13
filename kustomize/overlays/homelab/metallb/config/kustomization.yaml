@@ -5,8 +5,8 @@ namespace: metallb-system
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: metallb
       app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: metallb
 
 resources:
   - ip-address-pool.yaml

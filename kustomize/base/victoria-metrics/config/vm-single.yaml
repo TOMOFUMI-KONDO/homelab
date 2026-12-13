@@ -4,7 +4,7 @@ metadata:
   name: vm-single
   labels:
     app.kubernetes.io/name: vm-single
-    app.kubernetes.io/component: single-node
+    app.kubernetes.io/component: database
 spec:
   # Default (30) drops samples with reason=too_many_labels,
   # cAdvisor and kube-state-metrics emit series with > 30 labels in this cluster.

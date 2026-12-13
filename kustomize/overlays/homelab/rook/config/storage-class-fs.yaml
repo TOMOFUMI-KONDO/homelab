@@ -3,7 +3,8 @@ kind: StorageClass
 metadata:
   name: rook-cephfs
   labels:
-    app.kubernetes.io/name: rook-cephfs
+    app.kubernetes.io/name: rook
+    app.kubernetes.io/component: file-storage
 # Change "rook-ceph" provisioner prefix to match the operator namespace if needed
 provisioner: rook-ceph.cephfs.csi.ceph.com
 parameters:

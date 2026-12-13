@@ -4,7 +4,8 @@ kind: VMNodeScrape
 metadata:
   name: cadvisor-metrics
   labels:
-    app.kubernetes.io/name: cadvisor-metrics
+    app.kubernetes.io/name: kubelet
+    app.kubernetes.io/component: scrape
 spec:
   # Scrape the kubelet directly, which needs only nodes/metrics. The API server
   # proxy path needs nodes/proxy, which vm-operator no longer grants to vmagent.
@@ -30,7 +31,8 @@ kind: VMNodeScrape
 metadata:
   name: kube-resource-metrics
   labels:
-    app.kubernetes.io/name: kube-resource-metrics
+    app.kubernetes.io/name: kubelet
+    app.kubernetes.io/component: scrape
 spec:
   scheme: "https"
   port: "10250"
@@ -50,7 +52,8 @@ kind: VMNodeScrape
 metadata:
   name: kubelet-metrics
   labels:
-    app.kubernetes.io/name: kubelet-metrics
+    app.kubernetes.io/name: kubelet
+    app.kubernetes.io/component: scrape
 spec:
   scheme: "https"
   port: "10250"
