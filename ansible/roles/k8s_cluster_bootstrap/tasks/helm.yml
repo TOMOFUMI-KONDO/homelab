@@ -18,10 +18,38 @@
 
 - name: Install Helm
   ansible.builtin.apt:
-    name: helm
+    name: "helm={{ helm.version }}-*"
     update_cache: true
 
+- name: Download helm diff public key
+  ansible.builtin.uri:
+    url: "{{ helm_diff.release_url }}/v{{ helm_diff.version }}/pubkey.asc"
+    return_content: true
+  register: helm_diff_pubkey
+
+- name: Convert helm diff public key to a keyring
+  ansible.builtin.shell:
+    cmd: "gpg --dearmor > {{ helm_diff.keyring_path }}"
+    creates: "{{ helm_diff.keyring_path }}"
+  args:
+    stdin: "{{ helm_diff_pubkey.content }}"
+
+# No module reads the fingerprints of a keyring, so call gpg directly.
+- name: Read helm diff keyring fingerprints
+  ansible.builtin.command:
+    cmd: "gpg --show-keys --with-colons {{ helm_diff.keyring_path }}"
+  register: helm_diff_keyring
+  changed_when: false
+
+# The key comes from the same release as the plugin, so only the pinned fingerprint makes it trustworthy.
+- name: Check helm diff key fingerprint
+  ansible.builtin.assert:
+    that:
+      - ("fpr:::::::::" + helm_diff.key_fingerprint + ":") in helm_diff_keyring.stdout_lines
+
+# Helm 4 verifies plugin signatures by default, which works only for a tarball with its .prov file.
+# A git repository URL fails the verification.
 - name: Install helm diff plugin
   kubernetes.core.helm_plugin:
-    plugin_path: https://github.com/databus23/helm-diff
-    plugin_version: v3.12.5
+    plugin_path: "{{ helm_diff.release_url }}/v{{ helm_diff.version }}/helm-diff-{{ os }}-{{ arch }}.tgz"
+    keyring: "{{ helm_diff.keyring_path }}"
