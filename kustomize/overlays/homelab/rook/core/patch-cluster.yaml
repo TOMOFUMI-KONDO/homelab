@@ -16,6 +16,9 @@ spec:
       mon_warn_on_pool_no_redundancy: "false"
   security:
     cephx:
+      # Every key must already be aes256k, since a core daemon with an aes key would lose access to the cluster.
+      allowedCiphers:
+        - aes256k
       # The homelab nodes run Linux kernel 7.0+, which kernel mounts with aes256k keys need.
       csi:
         keyRotationPolicy: KeyGeneration
