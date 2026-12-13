@@ -1,0 +1,25 @@
+- name: Install cilium helm chart
+  kubernetes.core.helm:
+    name: cilium
+    chart_ref: cilium
+    chart_repo_url: https://helm.cilium.io
+    chart_version: "{{ cilium.version }}"
+    release_namespace: kube-system
+    values:
+      kubeProxyReplacement: true
+      # Without kube-proxy, the kubernetes Service ClusterIP is unreachable until
+      # Cilium itself is up, so the agent needs the API server address directly.
+      k8sServiceHost: "{{ kubernetes.control_plane_endpoint }}"
+      k8sServicePort: 6443
+      # Use the node podCIDRs allocated from kubeadm's --pod-network-cidr instead of
+      # the chart's default cluster-pool of 10.0.0.0/8.
+      ipam:
+        mode: kubernetes
+      # The metrics Services let VMServiceScrape find the targets. ServiceMonitor stays off,
+      # since its CRD does not exist yet at bootstrap.
+      prometheus:
+        enabled: true
+        metricsService: true
+      operator:
+        prometheus:
+          metricsService: true

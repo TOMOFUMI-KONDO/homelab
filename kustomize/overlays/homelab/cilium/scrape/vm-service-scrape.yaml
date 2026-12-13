@@ -1,0 +1,28 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: cilium-agent-scrape
+  labels:
+    app.kubernetes.io/name: cilium-agent-scrape
+spec:
+  endpoints:
+    - port: metrics
+      relabelConfigs:
+        - sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: node
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cilium-agent
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: cilium-operator-scrape
+  labels:
+    app.kubernetes.io/name: cilium-operator-scrape
+spec:
+  endpoints:
+    - port: metrics
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cilium-operator

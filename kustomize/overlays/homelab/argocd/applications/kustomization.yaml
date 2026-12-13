@@ -10,6 +10,7 @@ labels:
 resources:
   - ../../../../base/argocd/applications
 
+  - cilium.yaml
   - metallb.yaml
   - os-image-repo.yaml
   - rook.yaml

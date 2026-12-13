@@ -4,9 +4,14 @@ kubernetes:
   service_cidr: 10.96.0.0/16
 
 helm:
+  version: 4.3.0
   gpg_path: /usr/share/keyrings/helm.gpg
 
-ovn_kubernetes:
-  version: v1.2.0
-  image_version: release-1.2
-  namespace: ovn-kubernetes
+helm_diff:
+  version: 3.15.16
+  release_url: https://github.com/databus23/helm-diff/releases/download
+  key_fingerprint: C5645EF47482257A1F806D2BEA17A2A206AFF8CD
+  keyring_path: /usr/share/keyrings/helm-diff.gpg
+
+cilium:
+  version: 1.20.5

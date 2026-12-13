@@ -3,7 +3,7 @@
   block:
     - name: Kubeadm init
       ansible.builtin.command:
-        # Skip kube-proxy addon, as we will use OVN-Kubernetes for networking.
+        # Skip kube-proxy addon, as Cilium replaces it.
         cmd: >
           kubeadm init
             --control-plane-endpoint {{ kubernetes.control_plane_endpoint }}

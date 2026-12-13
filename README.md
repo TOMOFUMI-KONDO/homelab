@@ -13,7 +13,7 @@ Bootstrap automation for a homelab Kubernetes platform with two deploy targets: 
 | Layer | homelab | eks |
 | --- | --- | --- |
 | Provisioning | Ansible + kubeadm | Terraform, EKS Auto Mode |
-| CNI | OVN-Kubernetes, with kube-proxy skipped | Amazon VPC CNI |
+| CNI | Cilium, replacing kube-proxy | Amazon VPC CNI |
 | Container Runtime | containerd + runc | containerd, managed by EKS |
 | Storage | Rook-Ceph | Amazon EBS gp3 |
 | Load Balancer | MetalLB | Network Load Balancer |
