@@ -6,12 +6,16 @@ metadata:
     app.kubernetes.io/name: rook-ceph-filesystem
 spec:
   metadataPool:
+    failureDomain: osd
     replicated:
-      size: 3
+      size: 1
+      requireSafeReplicaSize: false
   dataPools:
     - name: replicated
+      failureDomain: osd
       replicated:
-        size: 3
+        size: 1
+        requireSafeReplicaSize: false
   preserveFilesystemOnDelete: true
   metadataServer:
     activeCount: 1

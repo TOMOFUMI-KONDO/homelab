@@ -1,0 +1,11 @@
+# The homelab cluster has a single worker for Ceph, since the control plane node keeps its NoSchedule taint.
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: rook-ceph
+  namespace: rook-ceph
+spec:
+  mon:
+    count: 1
+  mgr:
+    count: 1
