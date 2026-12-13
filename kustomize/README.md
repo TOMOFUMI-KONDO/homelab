@@ -20,7 +20,7 @@ Most components split into directories, and each directory is registered as its 
 <component>/
 ├── core/     # Upstream installation resources (CRDs, operators, remote manifests)
 ├── config/   # Post-install configuration (CRs, policies, HTTPRoutes)
-└── scrape/   # VictoriaMetrics scrape configuration (VMServiceScrape, VMPodScrape)
+└── o11y/     # VictoriaMetrics scrape and alert configuration (VMServiceScrape, VMPodScrape, VMNodeScrape, VMRule)
 ```
 
 Upstream software is installed in one of two ways:
