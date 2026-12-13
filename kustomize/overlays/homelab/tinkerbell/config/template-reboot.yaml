@@ -22,7 +22,7 @@ spec:
             timeout: 600
             environment:
               DEST_DISK: {{ index .Hardware.Disks 0 }}
-              IMG_URL: "http://192.168.1.153:7173/{{ .image }}"
+              IMG_URL: "http://192.168.1.103:7173/{{ .image }}"
               COMPRESSED: true
 
           - name: "grow-partition"

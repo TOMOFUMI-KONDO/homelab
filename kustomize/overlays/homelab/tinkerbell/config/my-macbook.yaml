@@ -14,7 +14,7 @@ spec:
         lease_time: 86400
         mac: b0:be:83:0d:38:f2
         name_servers:
-          - 192.168.1.51
+          - 192.168.1.151
       disableDhcp: false
       netboot:
         allowPXE: false

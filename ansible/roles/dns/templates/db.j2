@@ -1,6 +1,6 @@
 $TTL 300
 @  IN  SOA  ns.{{ domain_name }}. admin.{{ domain_name }}. (
-  2025091021      ; Serial
+  2026121301      ; Serial
   3600            ; Refresh
   900             ; Retry
   604800          ; Expire
@@ -10,11 +10,6 @@ $TTL 300
 ; Name servers
 @   IN  NS  ns.{{ domain_name }}.
 ns  IN  A    {{ ansible_host }}
-
-; PVE
-{% for host in pve_hosts %}
-{{ host['hostname'] }}  IN  A   {{ host['address'] }}
-{% endfor %}
 
 ; Kubernetes control plane nodes
 {% for host in kube_hosts %}
