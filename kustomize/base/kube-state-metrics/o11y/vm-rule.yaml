@@ -1,9 +1,9 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
-  name: kubernetes
+  name: kube-state-metrics
   labels:
-    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/name: kube-state-metrics
     app.kubernetes.io/component: rules
 spec:
   groups:
