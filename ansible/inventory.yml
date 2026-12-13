@@ -8,6 +8,7 @@ k8s:
       hosts:
         home-k8s-worker01:
           ansible_host: 192.168.1.152
+          storage_device: /dev/nvme0n1p3
 dns:
   hosts:
     home-k8s-cp01:
