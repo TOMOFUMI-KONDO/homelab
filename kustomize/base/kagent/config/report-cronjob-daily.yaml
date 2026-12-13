@@ -20,7 +20,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: report
-              image: alpine:3.20
+              image: alpine:3.25
               env:
                 - name: KAGENT_A2A_URL
                   value: http://kagent-controller.kagent.svc.cluster.local:8083/api/a2a/kagent/report-agent

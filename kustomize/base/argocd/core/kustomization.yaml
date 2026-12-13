@@ -9,7 +9,7 @@ labels:
 
 resources:
   - namespace.yaml
-  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.1.8/manifests/install.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.6/manifests/install.yaml
 
 patches:
   - path: patch-argocd-cmd-params-cm.yaml

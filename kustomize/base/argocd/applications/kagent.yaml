@@ -86,7 +86,7 @@ spec:
           image:
             registry: grafana
             repository: mcp-grafana
-            tag: "2.5.0"
+            tag: "2.7.0"
             pullPolicy: IfNotPresent
           # mcp-grafana rejects a Host header outside --allowed-hosts with 403, and the default
           # allows only loopback. The cluster overlay sets EXTERNAL_HOST in `config`, which the

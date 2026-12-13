@@ -15,7 +15,7 @@ spec:
         fsGroup: 101
       containers:
         - name: download
-          image: bash:5.3.8-alpine3.23
+          image: bash:5.3.20-alpine3.25
           command: ["/script/download.sh"]
           args:
             - "22.04"
@@ -70,7 +70,7 @@ spec:
         fsGroup: 101
       containers:
         - name: download
-          image: bash:5.3.8-alpine3.23
+          image: bash:5.3.20-alpine3.25
           command: ["/script/download.sh"]
           args:
             - "24.04"
