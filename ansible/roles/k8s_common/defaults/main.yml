@@ -13,13 +13,6 @@ runc:
   release_url: https://github.com/opencontainers/runc/releases/download
   src_dir: /usr/local/src/runc
 
-cni:
-  version: 1.10.0
-
-  release_url: https://github.com/containernetworking/plugins/releases/download
-  src_dir: /usr/local/src/cni
-  bin_dir: /opt/cni/bin
-
 kubernetes:
   version: "1.36"
 

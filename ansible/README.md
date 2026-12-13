@@ -8,7 +8,7 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 
 ## Roles
 
-- `k8s_common`: shared node setup that installs containerd, runc, CNI plugins and kubeadm/kubelet/kubectl on every k8s node. Component versions are centralized in `roles/k8s_common/defaults/main.yml`
+- `k8s_common`: shared node setup that installs containerd, runc and kubeadm/kubelet/kubectl on every k8s node. Component versions are centralized in `roles/k8s_common/defaults/main.yml`
 - `k8s_cluster_bootstrap`: `kubeadm init` + Helm + Cilium, run only on `control_plane[0]`
 - `k8s_control_plane_join`, `k8s_worker_join`: `kubeadm join`
 - `k8s_ceph_setup`: Rook-Ceph disk preparation, run on workers before `k8s_worker_join`
