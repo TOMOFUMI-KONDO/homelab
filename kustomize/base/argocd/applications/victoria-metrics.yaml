@@ -22,34 +22,13 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: victoria-metrics-scrape
+  name: victoria-metrics-config
 spec:
   project: observability
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/victoria-metrics/scrape
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: vm
-  syncPolicy:
-    syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
-    automated:
-      prune: true
-      selfHeal: true
----
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: victoria-metrics-alert
-spec:
-  project: observability
-  source:
-    repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
-    targetRevision: main
-    path: kustomize/base/victoria-metrics/alert
+    path: kustomize/base/victoria-metrics/config
   destination:
     server: https://kubernetes.default.svc
     namespace: vm

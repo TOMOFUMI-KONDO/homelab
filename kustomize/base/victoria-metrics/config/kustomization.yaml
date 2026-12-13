@@ -11,4 +11,7 @@ labels:
 resources:
   - vm-single.yaml
   - vm-agent.yaml
+  - vmalert.yaml
+  - vm-alertmanager.yaml
+  - alertmanager-config.yaml
   - http-route.yaml
