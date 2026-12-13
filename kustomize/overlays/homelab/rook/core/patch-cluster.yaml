@@ -9,3 +9,17 @@ spec:
     count: 1
   mgr:
     count: 1
+  # A single OSD makes Ceph raise POOL_NO_REDUNDANCY and TOO_FEW_OSDS, which ArgoCD reads as Degraded.
+  cephConfig:
+    global:
+      osd_pool_default_size: "1"
+      mon_warn_on_pool_no_redundancy: "false"
+  security:
+    cephx:
+      # The homelab nodes run Linux kernel 7.0+, which kernel mounts with aes256k keys need.
+      # PVCs mounted before the rotation keep the prior key until their Pods restart.
+      csi:
+        keyRotationPolicy: KeyGeneration
+        keyGeneration: 2
+        keepPriorKeyCountMax: 1
+        keyType: aes256k
