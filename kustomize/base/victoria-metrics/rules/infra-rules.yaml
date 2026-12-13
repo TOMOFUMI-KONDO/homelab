@@ -54,17 +54,6 @@ spec:
             summary: "Node {{ $labels.instance }} filesystem {{ $labels.mountpoint }} is running out of inodes"
             description: "Inode usage is above 85%. Current value: {{ $value }}%"
 
-        - alert: NodeNetworkInterfaceDown
-          # Excludes loopback and container/CNI virtual interfaces, including the Cilium pod veths (lxc*),
-          # which come and go with pods.
-          expr: node_network_up{device!~"lo|veth.*|lxc.*|docker.*|cni.*|flannel.*|cilium.*|br.*"} == 0
-          for: 10m
-          labels:
-            severity: warning
-          annotations:
-            summary: "Network interface {{ $labels.device }} on {{ $labels.instance }} is down"
-            description: "Interface has been down for more than 10 minutes."
-
         - alert: NodeClockSkew
           expr: abs(node_timex_offset_seconds) > 0.5
           for: 10m
