@@ -80,24 +80,8 @@ patches:
 
   - target:
       kind: Application
-      name: victoria-metrics-scrape
+      name: victoria-metrics-config
     patch: |-
       - op: replace
         path: /spec/source/path
-        value: kustomize/overlays/homelab/victoria-metrics/scrape
-
-  - target:
-      kind: Application
-      name: victoria-metrics-alert
-    patch: |-
-      - op: replace
-        path: /spec/source/path
-        value: kustomize/overlays/homelab/victoria-metrics/alert
-
-  - target:
-      kind: Application
-      name: victoria-metrics-rules
-    patch: |-
-      - op: replace
-        path: /spec/source/path
-        value: kustomize/overlays/homelab/victoria-metrics/rules
+        value: kustomize/overlays/homelab/victoria-metrics/config

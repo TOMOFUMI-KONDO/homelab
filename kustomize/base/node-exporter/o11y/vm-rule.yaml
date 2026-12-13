@@ -1,9 +1,9 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
-  name: infra
+  name: node-exporter
   labels:
-    app.kubernetes.io/name: infra
+    app.kubernetes.io/name: node-exporter
     app.kubernetes.io/component: rules
 spec:
   groups:

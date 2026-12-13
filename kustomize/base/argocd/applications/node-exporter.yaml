@@ -29,13 +29,13 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: node-exporter-scrape
+  name: node-exporter-o11y
 spec:
   project: observability
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/node-exporter/scrape
+    path: kustomize/base/node-exporter/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: node-exporter

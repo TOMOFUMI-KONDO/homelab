@@ -5,8 +5,9 @@ namespace: kube-system
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: cilium
+      app.kubernetes.io/part-of: coredns
       app.kubernetes.io/managed-by: kustomize
 
 resources:
   - vm-service-scrape.yaml
+  - vm-rule.yaml

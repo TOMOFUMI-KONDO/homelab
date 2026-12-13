@@ -23,7 +23,7 @@ spec:
         # vm-operator would auto-convert a chart-managed ServiceMonitor into a
         # VMServiceScrape , so flipping this to `true` would work.
         # However We keep it `false` and hand-write the VMServiceScrape under
-        # kustomize/tempo/scrape/ instead, to stay consistent with every other
+        # kustomize/base/tempo/o11y/ instead, to stay consistent with every other
         # VM-scraped component in this repo.
         serviceMonitor:
           enabled: false
@@ -41,7 +41,7 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: tempo-scrape
+  name: tempo-o11y
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
@@ -49,7 +49,7 @@ spec:
   source:
     repoURL: https://github.com/TOMOFUMI-KONDO/homelab.git
     targetRevision: main
-    path: kustomize/base/tempo/scrape
+    path: kustomize/base/tempo/o11y
   destination:
     server: https://kubernetes.default.svc
     namespace: tempo

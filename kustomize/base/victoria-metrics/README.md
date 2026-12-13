@@ -4,11 +4,11 @@ VictoriaMetrics stores and queries metrics, evaluates rules over them and sends 
 
 ## Secrets
 
-The Secret below holds a sensitive value, so it stays out of this repository. Create it by hand before syncing `victoria-metrics-alert`.
+The Secret below holds a sensitive value, so it stays out of this repository. Create it by hand before syncing `victoria-metrics-config`.
 
 ### discord-webhook
 
-Holds the Discord webhook URL that VMAlertmanager posts alerts to. `alert/alertmanager-config.yaml` reads it.
+Holds the Discord webhook URL that VMAlertmanager posts alerts to. `config/alertmanager-config.yaml` reads it.
 
 1. Open Discord → Server Settings → Integrations → Webhooks
 2. Create a webhook for the channel that should receive alerts, or reuse an existing one

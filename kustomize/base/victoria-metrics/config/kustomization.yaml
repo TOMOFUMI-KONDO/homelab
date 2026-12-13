@@ -9,9 +9,9 @@ labels:
       app.kubernetes.io/managed-by: kustomize
 
 resources:
-  - infra-rules.yaml
-  - kubernetes-rules.yaml
-  - victoriametrics-rules.yaml
-  - argocd-rules.yaml
-  - certmanager-rules.yaml
-  - coredns-rules.yaml
+  - vm-single.yaml
+  - vm-agent.yaml
+  - vmalert.yaml
+  - vm-alertmanager.yaml
+  - alertmanager-config.yaml
+  - http-route.yaml

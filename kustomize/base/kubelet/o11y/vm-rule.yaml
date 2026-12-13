@@ -1,0 +1,40 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: kubelet
+  labels:
+    app.kubernetes.io/name: kubelet
+    app.kubernetes.io/component: rules
+spec:
+  groups:
+    - name: kubelet
+      rules:
+        - alert: KubeletDown
+          expr: up{job=~"kube-system/kubelet.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Kubelet on {{ $labels.node }} is down"
+            description: "Kubelet metrics endpoint has been unreachable for more than 5 minutes."
+
+    - name: container
+      rules:
+        - alert: ContainerOOMEvents
+          expr: increase(container_oom_events_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OOM event in container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}"
+            description: "{{ $value }} OOM event(s) observed in the container in the last 15 minutes."
+
+        - alert: KubeContainerCPUThrottling
+          expr: |
+            sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD"}[5m]))
+              / sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD"}[5m])) > 0.5
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} CPU throttling > 50%"
+            description: "More than 50% of CPU periods have been throttled for more than 15 minutes."

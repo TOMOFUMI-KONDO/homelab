@@ -1,13 +1,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: vm
+namespace: kube-system
 
 labels:
   - pairs:
-      app.kubernetes.io/part-of: victoriametrics
+      app.kubernetes.io/part-of: kube-state-metrics
       app.kubernetes.io/managed-by: kustomize
 
 resources:
-  - ../../../../base/victoria-metrics/rules
-  - cilium-rules.yaml
+  - vm-service-scrape.yaml
+  - vm-rule.yaml

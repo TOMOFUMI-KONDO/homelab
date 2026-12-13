@@ -1,9 +1,9 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
-  name: victoriametrics
+  name: victoria-metrics
   labels:
-    app.kubernetes.io/name: victoriametrics
+    app.kubernetes.io/name: victoria-metrics
     app.kubernetes.io/component: rules
 spec:
   groups:

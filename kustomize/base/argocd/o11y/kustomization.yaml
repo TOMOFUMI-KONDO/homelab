@@ -10,3 +10,4 @@ labels:
 
 resources:
   - vm-service-scrape-metrics.yaml
+  - vm-rule.yaml

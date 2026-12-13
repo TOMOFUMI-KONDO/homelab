@@ -95,16 +95,8 @@ patches:
 
   - target:
       kind: Application
-      name: victoria-metrics-scrape
+      name: victoria-metrics-config
     patch: |-
       - op: replace
         path: /spec/source/path
-        value: kustomize/overlays/eks/victoria-metrics/scrape
-
-  - target:
-      kind: Application
-      name: victoria-metrics-alert
-    patch: |-
-      - op: replace
-        path: /spec/source/path
-        value: kustomize/overlays/eks/victoria-metrics/alert
+        value: kustomize/overlays/eks/victoria-metrics/config
