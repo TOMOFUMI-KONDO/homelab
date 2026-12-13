@@ -9,7 +9,7 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 ## Roles
 
 - `k8s_common`: shared node setup that installs containerd, runc, CNI plugins and kubeadm/kubelet/kubectl on every k8s node. Component versions are centralized in `roles/k8s_common/defaults/main.yml`
-- `k8s_cluster_bootstrap`: `kubeadm init` + Helm + OVN-Kubernetes, run only on `control_plane[0]`
+- `k8s_cluster_bootstrap`: `kubeadm init` + Helm + Cilium, run only on `control_plane[0]`
 - `k8s_control_plane_join`, `k8s_worker_join`: `kubeadm join`
 - `k8s_ceph_setup`: Rook-Ceph disk preparation, run on workers before `k8s_worker_join`
 - `dns`: BIND server on the `dns` host. Its zone template `templates/db.j2` holds a CNAME record for every HTTPRoute hostname. A new HTTPRoute hostname needs an entry there and a bump of the SOA serial
@@ -25,4 +25,4 @@ Run one step alone with its tag, `cluster_bootstrap`, `control_plane_join` or `w
 ansible-playbook -i ansible/inventory.yml ansible/k8s.yml --tags worker_join
 ```
 
-The tags inside the roles, such as `ovn_kubernetes` and `containerd`, narrow a run further to one task group.
+The tags inside the roles, such as `cilium` and `containerd`, narrow a run further to one task group.

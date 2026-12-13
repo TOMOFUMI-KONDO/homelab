@@ -8,7 +8,7 @@
   tags:
     - helm
 
-- name: Import ovn_kubernetes
-  ansible.builtin.import_tasks: ovn_kubernetes.yml
+- name: Import cilium
+  ansible.builtin.import_tasks: cilium.yml
   tags:
-    - ovn_kubernetes
+    - cilium

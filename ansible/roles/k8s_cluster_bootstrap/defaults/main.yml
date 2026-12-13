@@ -6,7 +6,5 @@ kubernetes:
 helm:
   gpg_path: /usr/share/keyrings/helm.gpg
 
-ovn_kubernetes:
-  version: v1.2.0
-  image_version: release-1.2
-  namespace: ovn-kubernetes
+cilium:
+  version: 1.20.5
