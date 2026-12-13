@@ -30,6 +30,22 @@ Upstream software is installed in one of two ways:
 
 No kustomization uses `helmCharts`.
 
+### Labels
+
+Each resource carries the [recommended labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/common-labels/), split by where they are set:
+
+| Label | Set in | Value |
+| ------- | -------- | ------- |
+| `managed-by` | `kustomization.yaml` | `kustomize` |
+| `part-of` | `kustomization.yaml` | Component directory name, such as `victoria-metrics` |
+| `name` | Each manifest | Software the resource belongs to or targets, such as `vm-single` |
+| `component` | Each manifest | Role of the resource in that software, such as `database` or `scrape` |
+
+Every key has the `app.kubernetes.io/` prefix.
+
+- A kustomization that pulls upstream manifests sets only `managed-by`, so it does not overwrite the upstream `part-of`
+- A kustomization never sets `includeSelectors`. Write selectors and pod template labels in the manifest
+
 ## ArgoCD Application Registry
 
 Each cluster runs its own ArgoCD and syncs its own registry:
