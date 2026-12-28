@@ -1,6 +1,6 @@
 # terraform
 
-Terraform for the AWS deploy target, in two root modules.
+Terraform for the AWS and Sakura Cloud deploy targets, in three root modules. `eks/` and `github-actions/` are for AWS. `sakura/` is for Sakura Cloud and is described in [Sakura Cloud](#sakura-cloud).
 
 ## Design
 
@@ -240,3 +240,148 @@ The NLB and the EBS volumes are created by the cluster, not by Terraform. `terra
    ```
 
 The next merge that touches `terraform/eks/` creates the cluster again. See [CI/CD](#cicd).
+
+## Sakura Cloud
+
+`sakura/` creates the nodes of a kubeadm cluster that stands in for the homelab cluster. Ansible then bootstraps the cluster on them, as on the homelab nodes. See [README.md](../README.md#sakura-cloud-cluster).
+
+### Sakura Cloud Resources
+
+`sakura/` creates the following in the `is1a` zone:
+
+| Resource | Purpose |
+| --- | --- |
+| Server `sakura-k8s-cp01`, 2 cores and 2 GB | Control plane |
+| Servers `sakura-k8s-worker01` and `sakura-k8s-worker02`, 2 cores and 4 GB | Workers |
+| A 40 GB SSD boot disk per server, Ubuntu 24.04 | OS |
+| A 40 GB SSD disk per worker | Longhorn, mounted at `/var/lib/longhorn` by Ansible |
+| A [Networking Suite][networking-suite] subnet group and subnet | Node-to-node traffic |
+| A packet filter for the control plane and one for the workers | Inbound traffic on the shared segment NIC |
+| A [GSLB](https://manual.sakura.ad.jp/cloud/appliance/gslb/index.html) | Ingress |
+
+[networking-suite]: https://manual.sakura.ad.jp/cloud/network/networking-suite/about.html
+
+### Network
+
+Each node has 2 NICs:
+
+- NIC 0 joins the shared segment and gets a global IP. It carries SSH, the API server for kubectl, the ingress and all internet traffic. A subnet cannot reach the internet, and only NIC 0 can join the shared segment. See [the Networking Suite FAQ](https://manual.sakura.ad.jp/cloud/network/networking-suite/faq.html)
+- NIC 1 joins the Networking Suite subnet `10.10.0.0/24` and gets its IP from the subnet DHCP. It carries every node-to-node packet. Ansible passes its IP to kubelet as `--node-ip`, so the API server advertise address and the Cilium VXLAN tunnels use it. The nodes resolve `kube.sakura.tomokon.net` to the private IP of the control plane through `/etc/hosts`
+
+The packet filters are stateless. They accept SSH, the API server on the control plane and port 443 on the workers only from `allowed_source_cidrs`, and accept replies to outbound connections through the ephemeral port range. A filter holds at most 30 rules, so `allowed_source_cidrs` takes at most 8 CIDRs.
+
+### Ingress
+
+The GSLB answers `*.sakura.tomokon.net` with the global IPs of the workers that pass a TCP health check on port 443. Envoy runs as a DaemonSet in the host network and listens on port 443 of each worker. The worker packet filter restricts who reaches it, since a GSLB has no source IP control of its own.
+
+The GSLB health checks come from the ranges in `gslb_health_check_cidrs`. Sakura adds ranges over time, and a GSLB keeps the ranges current at its creation. When the GSLB is recreated, compare the list with the GSLB manual first.
+
+### Sakura Cloud State
+
+The S3 backend stores the state in the `tomokon-homelab-sakura-tfstate` bucket of [Sakura Object Storage](https://manual.sakura.ad.jp/cloud/objectstorage/about.html), which speaks the S3 API. The backend skips every check that calls an AWS-only API. The bucket cannot be managed by the state it holds, so create it by hand. See [Create the Sakura State Bucket](#create-the-sakura-state-bucket).
+
+### Sakura Cloud CI/CD
+
+Two workflows in `.github/workflows/` run `sakura/` on changes to `terraform/sakura/**` and to their own file. A pull request that changes the apply workflow also runs the plan, since its merge applies:
+
+| Workflow | Event | Steps | GitHub Environment |
+| --- | --- | --- | --- |
+| `terraform-sakura-plan.yml` | Pull request | `plan` into the job summary | `sakura-plan` |
+| `terraform-sakura-apply.yml` | Push to `main` | `apply -auto-approve` | `sakura-apply` |
+
+Sakura Cloud has no GitHub OIDC federation, so each Environment holds keys as secrets:
+
+| Secret | `sakura-plan` | `sakura-apply` |
+| --- | --- | --- |
+| `SAKURA_ACCESS_TOKEN`, `SAKURA_ACCESS_TOKEN_SECRET` | API key that only reads | API key that creates and deletes |
+| `OBJECT_STORAGE_ACCESS_KEY_ID`, `OBJECT_STORAGE_SECRET_ACCESS_KEY` | Key that only reads the bucket | Key that reads and writes the bucket |
+
+The `sakura-apply` Environment accepts deployments only from `main`, so a pull request cannot reach its secrets. The plan runs with `-lock=false`, since its key cannot write.
+
+The workflows also read the `ALLOWED_SOURCE_CIDRS` repository secret and the `SAKURA_SSH_PUBLIC_KEY` repository variable.
+
+> [!WARNING]
+> Every merge that touches `terraform/sakura/` applies, even while the nodes are destroyed. The merge recreates them and the billing starts again. See [Sakura Cloud Cost](#sakura-cloud-cost).
+
+### Sakura Cloud Cost
+
+Monthly prices in the Ishikari zones, tax included. A server is billed only while it runs, and a disk until its deletion. See [the billing rules](https://manual.sakura.ad.jp/cloud/payment/server-charge.html).
+
+| Item | Running | Servers stopped |
+| --- | --- | --- |
+| Control plane server | 3,300 JPY | 0 JPY |
+| Worker servers | 9,240 JPY | 0 JPY |
+| Boot disks | 4,620 JPY | 4,620 JPY |
+| Longhorn disks | 3,080 JPY | 3,080 JPY |
+| Networking Suite subnet and subnet group | 1,650 JPY | 1,650 JPY |
+| GSLB | 550 JPY | 550 JPY |
+| State bucket | 495 JPY | 495 JPY |
+| Total | 22,935 JPY | 10,395 JPY |
+
+### Sakura Cloud Operations
+
+Run every command from the repository root.
+
+#### Sakura Cloud Prerequisites
+
+- A Sakura Cloud API key that creates and deletes resources, exported as `SAKURA_ACCESS_TOKEN` and `SAKURA_ACCESS_TOKEN_SECRET`
+- The Object Storage key of the state bucket, exported as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
+- Terraform 1.17 or a later 1.x
+- Ansible. See [ansible/README.md](../ansible/README.md)
+
+#### Create the Sakura State Bucket
+
+1. Create the `tomokon-homelab-sakura-tfstate` bucket on the Ishikari 1 site in the control panel
+2. Create 2 permission settings on the bucket, one that only reads and one that reads and writes, and keep each access key
+
+#### Set Up the Sakura Cloud CI
+
+1. Create the `sakura-plan` and `sakura-apply` Environments, and allow only `main` to deploy to `sakura-apply`
+
+   ```sh
+   gh api --method PUT repos/{owner}/{repo}/environments/sakura-plan
+   gh api --method PUT repos/{owner}/{repo}/environments/sakura-apply \
+     -F 'deployment_branch_policy[protected_branches]=false' \
+     -F 'deployment_branch_policy[custom_branch_policies]=true'
+   gh api --method POST repos/{owner}/{repo}/environments/sakura-apply/deployment-branch-policies \
+     -f name=main -f type=branch
+   ```
+
+2. Set the secrets of each Environment as listed in [Sakura Cloud CI/CD](#sakura-cloud-cicd)
+
+   ```sh
+   gh secret set <secret> --env <environment>
+   ```
+
+3. Set the SSH public key that Ansible logs in with
+
+   ```sh
+   gh variable set SAKURA_SSH_PUBLIC_KEY < ~/.ssh/<key>.pub
+   ```
+
+#### Create the Nodes
+
+`terraform-sakura-apply.yml` creates the nodes when a change under `terraform/sakura/` reaches `main`. To apply from a local machine instead:
+
+```sh
+terraform -chdir=terraform/sakura init
+terraform -chdir=terraform/sakura apply \
+  -var='allowed_source_cidrs=["<cidr>", "<cidr>"]' \
+  -var='ssh_public_key=<public key>'
+```
+
+Then bootstrap the cluster as described in [README.md](../README.md#sakura-cloud-cluster).
+
+#### Stop and Start the Nodes
+
+Stopping the servers keeps the cluster and cuts the server billing. See [Sakura Cloud Cost](#sakura-cloud-cost). Stop and start the servers in the control panel, the control plane last when stopping and first when starting.
+
+#### Sakura Cloud Teardown
+
+CI does not destroy, so run this locally. The state bucket stays, so delete it in the control panel once the nodes are gone for good:
+
+```sh
+terraform -chdir=terraform/sakura destroy
+```
+
+The next merge that touches `terraform/sakura/` creates the nodes again. See [Sakura Cloud CI/CD](#sakura-cloud-cicd).

@@ -1,0 +1,105 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: argocd
+
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: argocd
+
+resources:
+  - ../../../../base/argocd/applications
+
+  - longhorn.yaml
+
+patches:
+  # KubeVirt needs /dev/kvm, which no Sakura Cloud server exposes outside a dedicated host.
+  - target:
+      kind: Application
+      name: kubevirt-core
+    patch: |-
+      $patch: delete
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata:
+        name: kubevirt-core
+
+  - target:
+      kind: AppProject
+      name: kubevirt
+    patch: |-
+      $patch: delete
+      apiVersion: argoproj.io/v1alpha1
+      kind: AppProject
+      metadata:
+        name: kubevirt
+
+  - target:
+      kind: Application
+      name: argocd-applications
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/sakura/argocd/applications
+
+  - target:
+      kind: Application
+      name: argocd-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/sakura/argocd/config
+
+  - target:
+      kind: Application
+      name: envoy-gateway-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/sakura/envoy-gateway/config
+
+  - target:
+      kind: Application
+      name: grafana
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/sakura/grafana
+
+  - target:
+      kind: Application
+      name: kagent-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/sakura/kagent/config
+
+  - target:
+      kind: Application
+      name: kagent-core
+    patch: |-
+      - op: add
+        path: /spec/source/helm/parameters
+        value:
+          - name: grafana-mcp.config.EXTERNAL_HOST
+            value: grafana-mcp.sakura.tomokon.net
+
+  # Each Longhorn replica takes the full volume size on a 40GB worker disk.
+  - target:
+      kind: Application
+      name: tempo-core
+    patch: |-
+      - op: add
+        path: /spec/source/helm/parameters
+        value:
+          - name: persistence.size
+            value: 10Gi
+
+  - target:
+      kind: Application
+      name: victoria-metrics-config
+    patch: |-
+      - op: replace
+        path: /spec/source/path
+        value: kustomize/overlays/sakura/victoria-metrics/config

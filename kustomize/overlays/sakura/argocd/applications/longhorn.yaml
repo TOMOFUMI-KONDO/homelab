@@ -1,0 +1,58 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: longhorn
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://charts.longhorn.io
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: longhorn-system
+  # longhorn-manager creates the StorageClass at runtime, so the chart holds no StorageClass.
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+    - group: scheduling.k8s.io
+      kind: PriorityClass
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn-core
+spec:
+  project: longhorn
+  source:
+    chart: longhorn
+    repoURL: https://charts.longhorn.io
+    targetRevision: 1.13.0
+    helm:
+      releaseName: longhorn
+      values: |
+        # The pre-upgrade checker Job is a Helm hook that Argo CD runs on every sync.
+        # See https://longhorn.io/docs/1.13.0/deploy/install/install-with-argocd/
+        preUpgradeChecker:
+          jobEnabled: false
+        # The cluster has 2 workers, so a volume keeps 1 replica on each.
+        persistence:
+          defaultClass: true
+          defaultClassReplicaCount: 2
+        defaultSettings:
+          defaultReplicaCount: '{"v1":"2","v2":"2"}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true

@@ -35,10 +35,13 @@
     - kubeadm
     - kubectl
 
+# The node IP is set only on a node with a private NIC. Otherwise kubelet takes the IP of the default route.
 - name: Create kubelet config to use systemd-resolved upstream
   ansible.builtin.copy:
     dest: /etc/default/kubelet
-    content: "KUBELET_EXTRA_ARGS=--resolv-conf={{ resolve_conf_path }}"
+    content: >-
+      KUBELET_EXTRA_ARGS=--resolv-conf={{ resolve_conf_path }}
+      {{- ' --node-ip=' ~ node_ip if node_ip is defined else '' }}
     owner: root
     group: root
     mode: "0644"

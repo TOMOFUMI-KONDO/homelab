@@ -17,6 +17,7 @@ jobs:
       matrix:
         module:
           - eks
+          - sakura
           - github-actions
     defaults:
       run:

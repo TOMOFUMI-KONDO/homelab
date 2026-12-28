@@ -1,5 +1,2 @@
 os: linux
 arch: amd64
-
-ansible_user: tomokon
-ansible_become_exe: sudo.ws

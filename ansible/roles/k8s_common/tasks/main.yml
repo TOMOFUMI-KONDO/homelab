@@ -41,10 +41,24 @@
     - net.bridge.bridge-nf-call-ip6tables
     - net.ipv4.ip_forward
 
+- name: Lower the first privileged port
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_unprivileged_port_start
+    value: "{{ ip_unprivileged_port_start }}"
+    sysctl_file: /etc/sysctl.d/k8s.conf
+    sysctl_set: true
+  when: ip_unprivileged_port_start is defined
+
 - name: Import resolve
   ansible.builtin.import_tasks: resolve.yml
   tags:
     - resolve
+
+- name: Import private_network
+  ansible.builtin.import_tasks: private_network.yml
+  when: private_mac is defined
+  tags:
+    - private_network
 
 - name: Import containerd
   ansible.builtin.import_tasks: containerd.yml

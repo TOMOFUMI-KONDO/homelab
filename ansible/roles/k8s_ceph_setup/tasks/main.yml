@@ -5,7 +5,7 @@
         that:
           - storage_device is defined
           - storage_device | length > 0
-        fail_msg: "Set storage_device for {{ inventory_hostname }} in inventory.yml."
+        fail_msg: "Set storage_device for {{ inventory_hostname }} in the inventory."
 
     - name: Check if storage device exists
       ansible.builtin.stat:
