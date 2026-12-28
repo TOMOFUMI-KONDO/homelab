@@ -1,0 +1,73 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../base/victoria-metrics/config
+
+patches:
+  - target:
+      kind: HTTPRoute
+      name: vm-single
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - vm-single.sakura.tomokon.net
+
+  - target:
+      kind: HTTPRoute
+      name: vm-agent
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - vm-agent.sakura.tomokon.net
+
+  - target:
+      kind: HTTPRoute
+      name: vm-alert
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - vm-alert.sakura.tomokon.net
+
+  - target:
+      kind: HTTPRoute
+      name: vm-alertmanager
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - vm-alertmanager.sakura.tomokon.net
+
+  # Each Longhorn replica takes the full volume size on a 40GB worker disk.
+  # VictoriaMetrics wants 20% of the volume free for merges, which leaves about 8GiB of data.
+  # The default of 31 days could outgrow that, so keep half of it.
+  - target:
+      kind: VMSingle
+      name: vm-single
+    patch: |-
+      - op: replace
+        path: /spec/storage/resources/requests/storage
+        value: 10Gi
+      - op: add
+        path: /spec/retentionPeriod
+        value: 14d
+
+  - target:
+      kind: VMAlert
+      name: vm-alert
+    patch: |-
+      - op: add
+        path: /spec/extraArgs
+        value:
+          external.url: https://vm-alert.sakura.tomokon.net
+
+  - target:
+      kind: VMAlertmanager
+      name: vm-alertmanager
+    patch: |-
+      - op: add
+        path: /spec/externalURL
+        value: https://vm-alertmanager.sakura.tomokon.net

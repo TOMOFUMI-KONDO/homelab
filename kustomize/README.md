@@ -1,6 +1,6 @@
 # kustomize
 
-Kustomize manifests deployed via ArgoCD to two clusters: the bare-metal homelab and AWS EKS.
+Kustomize manifests deployed via ArgoCD to three clusters: the bare-metal homelab, AWS EKS and Sakura Cloud.
 
 ## Layout
 
@@ -9,7 +9,8 @@ kustomize/
 ├── base/<component>/<dir>/          # Manifests shared by every cluster
 └── overlays/
     ├── homelab/<component>/<dir>/   # Homelab-only components and patches
-    └── eks/<component>/<dir>/       # EKS-only components and patches
+    ├── eks/<component>/<dir>/       # EKS-only components and patches
+    └── sakura/<component>/<dir>/    # Sakura Cloud-only components and patches
 ```
 
 ### Component Layout
@@ -50,7 +51,7 @@ Every key has the `app.kubernetes.io/` prefix.
 
 Each cluster runs its own ArgoCD and syncs its own registry:
 
-- `base/argocd/applications/`: Applications shared by both clusters. Their paths point at `base/`
+- `base/argocd/applications/`: Applications shared by every cluster. Their paths point at `base/`
 - `overlays/<cluster>/argocd/applications/`: takes the base registry as a resource, adds the cluster-only Applications and patches `spec.source.path` of every Application that has an overlay
 
 The `argocd-applications` Application syncs the registry of its own cluster. Adding a component means creating its kustomize directory plus an Application YAML and adding it to the right registry's `kustomization.yaml`. Keep Application names identical across clusters.

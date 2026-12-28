@@ -1,0 +1,26 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: envoy-proxy
+  labels:
+    app.kubernetes.io/name: envoy-gateway
+    app.kubernetes.io/component: gateway
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      # The GSLB answers with the global IPs of the workers, so Envoy listens on port 443 of each worker.
+      # Ansible lowers net.ipv4.ip_unprivileged_port_start on the workers, so the non-root Envoy can bind it.
+      # See https://github.com/envoyproxy/gateway/issues/3840
+      useListenerPortAsContainerPort: true
+      envoyDaemonSet:
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              template:
+                spec:
+                  hostNetwork: true
+                  dnsPolicy: ClusterFirstWithHostNet
+      envoyService:
+        type: ClusterIP
