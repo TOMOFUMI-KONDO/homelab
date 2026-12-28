@@ -1,0 +1,57 @@
+# A node with a private NIC next to its SSH NIC keeps node traffic on the private NIC.
+# private_mac comes from the inventory, since the interface name differs between images.
+- name: Find the private interface
+  ansible.builtin.set_fact:
+    private_interface: >-
+      {{ (ansible_facts.interfaces
+          | map('regex_replace', '-', '_')
+          | map('extract', ansible_facts)
+          | selectattr('macaddress', 'defined')
+          | selectattr('macaddress', 'equalto', private_mac | lower)
+          | first).device }}
+
+# The subnet DHCP gives no default route, so the internet stays on the SSH NIC.
+- name: Configure the private interface
+  ansible.builtin.copy:
+    dest: /etc/netplan/60-private.yaml
+    content: |
+      network:
+        version: 2
+        ethernets:
+          private:
+            match:
+              macaddress: "{{ private_mac | lower }}"
+            dhcp4: true
+            dhcp4-overrides:
+              use-dns: false
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Apply netplan
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the private interface address
+  ansible.builtin.setup:
+    gather_subset:
+      - network
+  register: private_network_facts
+  until: private_network_facts.ansible_facts[private_interface].ipv4.address is defined
+  retries: 30
+  delay: 2
+
+- name: Set node IP
+  ansible.builtin.set_fact:
+    node_ip: "{{ private_network_facts.ansible_facts[private_interface].ipv4.address }}"
+
+# The public DNS name of the control plane endpoint points at its global IP for kubectl outside the cluster.
+# The nodes reach the API server over the private network instead.
+- name: Resolve the control plane endpoint to its private IP
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '\s{{ control_plane_endpoint | regex_escape }}$'
+    line: "{{ hostvars[groups['control_plane'][0]].node_ip }} {{ control_plane_endpoint }}"
+    owner: root
+    group: root
+    mode: "0644"

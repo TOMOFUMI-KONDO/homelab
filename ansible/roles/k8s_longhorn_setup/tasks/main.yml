@@ -1,0 +1,57 @@
+# Node requirements of the Longhorn V1 data engine. See https://longhorn.io/docs/1.13.0/deploy/install/
+- name: Install open-iscsi
+  ansible.builtin.apt:
+    name: open-iscsi
+    state: present
+    update_cache: true
+
+- name: Load iscsi_tcp before iscsid starts
+  community.general.modprobe:
+    name: iscsi_tcp
+    persistent: present
+
+- name: Start iscsid
+  ansible.builtin.systemd_service:
+    name: iscsid
+    state: started
+    enabled: true
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+# Longhorn volumes appear as /dev/sd*, which multipathd would claim and block the mount.
+# See https://longhorn.io/kb/troubleshooting-volume-with-multipath/
+- name: Keep multipathd off Longhorn volumes
+  when: "'multipathd.service' in ansible_facts.services"
+  block:
+    - name: Create multipath config directory
+      ansible.builtin.file:
+        path: /etc/multipath/conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Blacklist /dev/sd* in multipath
+      ansible.builtin.copy:
+        dest: /etc/multipath/conf.d/longhorn.conf
+        content: |
+          blacklist {
+              devnode "^sd[a-z0-9]+"
+          }
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart multipathd
+
+- name: Create filesystem on the Longhorn device
+  community.general.filesystem:
+    dev: "{{ longhorn_device }}"
+    fstype: ext4
+
+- name: Mount the Longhorn device
+  ansible.posix.mount:
+    path: "{{ longhorn_data_path }}"
+    src: "{{ longhorn_device }}"
+    fstype: ext4
+    state: mounted

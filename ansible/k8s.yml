@@ -31,6 +31,9 @@
     - worker_join
   roles:
     - role: k8s_ceph_setup
-      when: "'worker' in group_names"
+      when: "'worker' in group_names and storage_device is defined"
+
+    - role: k8s_longhorn_setup
+      when: "'worker' in group_names and longhorn_device is defined"
 
     - role: k8s_worker_join

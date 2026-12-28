@@ -7,7 +7,7 @@
         cmd: >
           kubeadm init
             --control-plane-endpoint {{ control_plane_endpoint }}
-            --apiserver-advertise-address {{ ansible_host }}
+            --apiserver-advertise-address {{ node_ip | default(ansible_host) }}
             --skip-phases=addon/kube-proxy
             --pod-network-cidr {{ kubernetes.pod_network_cidr }}
             --service-cidr {{ kubernetes.service_cidr }}

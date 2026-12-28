@@ -1,12 +1,13 @@
 # Ansible
 
-Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes cluster.
+Ansible playbooks that provision the homelab and Sakura Cloud nodes and initialize their Kubernetes clusters.
 
 ## Inventory
 
 Each cluster has an inventory directory under `inventories/`, with per-group vars in its `group_vars/`. `group_vars/all.yml` next to the playbooks applies to every inventory.
 
 - `inventories/homelab/`: the bare-metal nodes in the `control_plane`, `worker` and `dns` groups
+- `inventories/sakura/`: the Sakura Cloud nodes in the `control_plane` and `worker` groups. Terraform generates `hosts.yml`, and Git ignores it. See [README.md](../README.md#sakura-cloud-cluster)
 
 ## Roles
 
@@ -14,7 +15,20 @@ Each cluster has an inventory directory under `inventories/`, with per-group var
 - `k8s_common`: shared node setup that installs containerd, runc and kubeadm/kubelet/kubectl on every k8s node. Component versions are centralized in `roles/k8s_common/defaults/main.yml`
 - `k8s_cluster_bootstrap`: `kubeadm init` + Helm + Cilium, run only on `control_plane[0]`
 - `k8s_control_plane_join`, `k8s_worker_join`: `kubeadm join`
-- `k8s_ceph_setup`: Rook-Ceph disk preparation, run on workers before `k8s_worker_join`
+- `k8s_ceph_setup`: Rook-Ceph disk preparation, run on workers with `storage_device` before `k8s_worker_join`
+- `k8s_longhorn_setup`: Longhorn node preparation, run on workers with `longhorn_device` before `k8s_worker_join`. It installs open-iscsi, keeps multipathd off Longhorn volumes and mounts the disk at `/var/lib/longhorn`
+
+## Inventory Vars
+
+The inventories set these vars. Each role skips the part whose var is unset:
+
+| Var | Effect |
+| --- | --- |
+| `control_plane_endpoint` | DNS name of the API server, passed to `kubeadm init`. Every inventory sets it |
+| `private_mac` | MAC address of a private NIC next to the SSH NIC. The node gets its IP by DHCP, uses it as the node IP, and resolves `control_plane_endpoint` to the control plane's private IP |
+| `storage_device` | Disk that `k8s_ceph_setup` checks on a worker |
+| `longhorn_device` | Disk that `k8s_longhorn_setup` formats and mounts on a worker |
+| `ip_unprivileged_port_start` | First privileged port, lowered so that a non-root Envoy in the host network can bind port 443 |
 
 ## Playbooks
 

@@ -1,0 +1,4 @@
+longhorn_device: /dev/vdb
+
+# Envoy runs in the host network as a non-root user and listens on port 443 of each worker.
+ip_unprivileged_port_start: 443
