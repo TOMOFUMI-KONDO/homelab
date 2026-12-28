@@ -36,13 +36,13 @@ Run every command from the repository root.
 2. Set up the BIND server
 
    ```sh
-   ansible-playbook -i ansible/inventory.yml ansible/dns.yml -K
+   ansible-playbook -i ansible/inventories/homelab ansible/dns.yml -K
    ```
 
 3. Bootstrap the cluster and join the nodes
 
    ```sh
-   ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K
+   ansible-playbook -i ansible/inventories/homelab ansible/k8s.yml -K
    ```
 
 4. Install ArgoCD and register the Applications. Ansible does not install ArgoCD, so this first apply is manual

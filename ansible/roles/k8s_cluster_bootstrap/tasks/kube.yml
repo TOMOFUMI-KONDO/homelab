@@ -6,7 +6,7 @@
         # Skip kube-proxy addon, as Cilium replaces it.
         cmd: >
           kubeadm init
-            --control-plane-endpoint {{ kubernetes.control_plane_endpoint }}
+            --control-plane-endpoint {{ control_plane_endpoint }}
             --apiserver-advertise-address {{ ansible_host }}
             --skip-phases=addon/kube-proxy
             --pod-network-cidr {{ kubernetes.pod_network_cidr }}

@@ -1,0 +1,3 @@
+# The OS ships sudo-rs as sudo, whose password prompt Ansible's become does not answer.
+ansible_user: tomokon
+ansible_become_exe: sudo.ws

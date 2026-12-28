@@ -4,7 +4,9 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 
 ## Inventory
 
-`inventory.yml` defines the `control_plane`, `worker` and `dns` groups, with per-group vars in `group_vars/`.
+Each cluster has an inventory directory under `inventories/`, with per-group vars in its `group_vars/`. `group_vars/all.yml` next to the playbooks applies to every inventory.
+
+- `inventories/homelab/`: the bare-metal nodes in the `control_plane`, `worker` and `dns` groups
 
 ## Roles
 
@@ -22,7 +24,7 @@ Ansible playbooks that provision bare-metal nodes and initialize the Kubernetes 
 Run one step alone with its tag, `common`, `cluster_bootstrap`, `control_plane_join` or `worker_join`. Only `common` runs `k8s_common`, so pass it together with another tag when the nodes also need the shared setup:
 
 ```sh
-ansible-playbook -i ansible/inventory.yml ansible/k8s.yml -K --tags worker_join
+ansible-playbook -i ansible/inventories/<cluster> ansible/k8s.yml -K --tags worker_join
 ```
 
 The tags inside the roles, such as `cilium` and `containerd`, narrow a run further to one task group.
